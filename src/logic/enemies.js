@@ -8,9 +8,9 @@ import {
 } from "../config.js";
 import { spawnPosition } from "./spawn.js";
 
-export function createEnemy(side, random) {
+export function createEnemy(side, random, speed = START_SPEED) {
   const { x, y } = spawnPosition(side, random);
-  return { x, y, radius: ENEMY_RADIUS, speed: START_SPEED };
+  return { x, y, radius: ENEMY_RADIUS, speed };
 }
 
 // Move straight toward the hero center, never past it.

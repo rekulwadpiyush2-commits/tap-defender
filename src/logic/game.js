@@ -6,7 +6,6 @@ import {
   PLAY_AGAIN_X,
   PLAY_AGAIN_Y,
   SCORE_PER_KILL,
-  START_SPAWN_INTERVAL,
 } from "../config.js";
 import {
   createEnemy,
@@ -14,6 +13,7 @@ import {
   hasReachedHero,
   moveEnemy,
 } from "./enemies.js";
+import { speedAt, spawnIntervalAt } from "./difficulty.js";
 import { pickSide } from "./spawn.js";
 
 export function createGame() {
@@ -24,12 +24,13 @@ export function createGame() {
     lives: LIVES,
     gameOver: false,
     gameOverTimer: 0,
+    elapsed: 0,
   };
 }
 
-function spawnEnemy(state, random) {
+function spawnEnemy(state, random, speed) {
   const side = pickSide(random);
-  state.enemies.push(createEnemy(side, random));
+  state.enemies.push(createEnemy(side, random, speed));
 }
 
 function insidePlayAgain(x, y) {
@@ -50,11 +51,14 @@ export function updateGame(state, dt, random) {
     ...state,
     enemies: state.enemies.slice(),
     spawnTimer: state.spawnTimer + dt,
+    elapsed: state.elapsed + dt,
   };
 
-  while (next.spawnTimer >= START_SPAWN_INTERVAL) {
-    next.spawnTimer -= START_SPAWN_INTERVAL;
-    spawnEnemy(next, random);
+  let interval = spawnIntervalAt(next.elapsed);
+  while (next.spawnTimer >= interval) {
+    next.spawnTimer -= interval;
+    spawnEnemy(next, random, speedAt(next.elapsed));
+    interval = spawnIntervalAt(next.elapsed);
   }
 
   let lives = next.lives;

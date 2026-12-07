@@ -87,3 +87,27 @@ test("a tap on empty space while alive leaves the state unchanged", () => {
   assert.equal(next, state);
   assert.equal(next.score, 0);
 });
+
+test("updateGame advances elapsed while alive but not while game over", () => {
+  const alive = updateGame(createGame(), 0.5, () => 0.5);
+  assert.equal(alive.elapsed, 0.5);
+
+  const over = updateGame(
+    { ...createGame(), gameOver: true, elapsed: 4 },
+    0.5,
+    () => 0.5,
+  );
+  assert.equal(over.elapsed, 4);
+});
+
+test("new enemies spawn at the current speed, old ones keep theirs", () => {
+  const state = {
+    ...createGame(),
+    elapsed: 30,
+    spawnTimer: 1.15,
+    enemies: [enemyAt(100, 100)],
+  };
+  const next = updateGame(state, 0.1, () => 0.5);
+  const speeds = next.enemies.map((enemy) => enemy.speed).sort((a, b) => a - b);
+  assert.deepEqual(speeds, [60, 75]);
+});
