@@ -1,21 +1,89 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { createGame, tapGame } from "../src/logic/game.js";
+import { createGame, tapGame, updateGame } from "../src/logic/game.js";
+import {
+  HERO_X,
+  HERO_Y,
+  PLAY_AGAIN_HEIGHT,
+  PLAY_AGAIN_WIDTH,
+  PLAY_AGAIN_X,
+  PLAY_AGAIN_Y,
+} from "../src/config.js";
 
 const enemyAt = (x, y) => ({ x, y, radius: 20, speed: 60 });
+const buttonCenter = {
+  x: PLAY_AGAIN_X + PLAY_AGAIN_WIDTH / 2,
+  y: PLAY_AGAIN_Y + PLAY_AGAIN_HEIGHT / 2,
+};
 
-test("tapGame removes the tapped enemy and adds 10 to the score", () => {
+test("an enemy reaching the hero costs exactly 1 life and is removed", () => {
+  const state = { ...createGame(), enemies: [enemyAt(HERO_X + 10, HERO_Y)] };
+  const next = updateGame(state, 0.016, () => 0.5);
+  assert.equal(next.lives, 2);
+  assert.equal(next.enemies.length, 0);
+});
+
+test("losing the third life sets gameOver", () => {
+  const state = {
+    ...createGame(),
+    lives: 1,
+    enemies: [enemyAt(HERO_X + 10, HERO_Y)],
+  };
+  const next = updateGame(state, 0.016, () => 0.5);
+  assert.equal(next.lives, 0);
+  assert.equal(next.gameOver, true);
+});
+
+test("while gameOver, updateGame freezes enemies and only advances the timer", () => {
+  const state = {
+    ...createGame(),
+    gameOver: true,
+    gameOverTimer: 0,
+    enemies: [enemyAt(100, 100)],
+  };
+  const next = updateGame(state, 0.5, () => {
+    throw new Error("must not spawn while game over");
+  });
+  assert.equal(next.enemies.length, 1);
+  assert.equal(next.enemies[0].x, 100);
+  assert.equal(next.score, 0);
+  assert.equal(next.gameOverTimer, 0.5);
+});
+
+test("a tap in the first 0.6 s of game over does nothing, even on the button", () => {
+  const state = { ...createGame(), gameOver: true, gameOverTimer: 0.3 };
+  assert.equal(tapGame(state, buttonCenter.x, buttonCenter.y), state);
+});
+
+test("a tap on the button after the delay starts a fresh game", () => {
+  const state = {
+    ...createGame(),
+    gameOver: true,
+    gameOverTimer: 0.7,
+    score: 90,
+    lives: 0,
+    enemies: [enemyAt(50, 50)],
+  };
+  const next = tapGame(state, buttonCenter.x, buttonCenter.y);
+  assert.deepEqual(next, createGame());
+});
+
+test("a tap outside the button after the delay changes nothing", () => {
+  const state = { ...createGame(), gameOver: true, gameOverTimer: 0.7 };
+  assert.equal(tapGame(state, 10, 10), state);
+});
+
+test("killing an enemy while alive still removes it and adds 10", () => {
   const state = { ...createGame(), enemies: [enemyAt(100, 100)] };
   const next = tapGame(state, 100, 100);
   assert.equal(next.enemies.length, 0);
   assert.equal(next.score, 10);
 });
 
-test("tapGame on empty space leaves the state unchanged", () => {
+test("a tap on empty space while alive leaves the state unchanged", () => {
   const state = { ...createGame(), enemies: [enemyAt(100, 100)] };
   const next = tapGame(state, 300, 600);
   assert.equal(next, state);
   assert.equal(next.score, 0);
-  assert.equal(next.enemies.length, 1);
 });

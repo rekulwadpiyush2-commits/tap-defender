@@ -56,3 +56,23 @@ export const TOUGH_ENEMY_START_TIME = 30; // seconds
 // Power bar.
 export const POWER_PER_KILL = 10;
 export const POWER_MAX = 100;
+
+// Game over.
+export const GAME_OVER_TAP_DELAY = 0.6;
+
+// Play again button (game-space rectangle).
+export const PLAY_AGAIN_X = 100;
+export const PLAY_AGAIN_Y = 380;
+export const PLAY_AGAIN_WIDTH = 160;
+export const PLAY_AGAIN_HEIGHT = 56;
+
+// Game over colors.
+export const COLOR_OVERLAY = "rgba(9, 12, 18, 0.82)";
+export const COLOR_BUTTON = "#3b82f6";
+export const COLOR_HEART_LOST = "#3a4150";
+
+// Text sizes (hearts row, title, final score, button label).
+export const HEART_TEXT_SIZE = 20;
+export const GAME_OVER_TITLE_SIZE = 34;
+export const GAME_OVER_SCORE_SIZE = 20;
+export const PLAY_AGAIN_TEXT_SIZE = 18;
