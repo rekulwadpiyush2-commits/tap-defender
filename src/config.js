@@ -32,7 +32,7 @@ export const MAX_SPEED = 200; // px/s
 
 // Spawn timing ramp.
 export const START_SPAWN_INTERVAL = 1.2; // seconds
-export const SPAWN_INTERVAL_STEP = 0.05; // seconds shaved per interval
+export const SPAWN_INTERVAL_STEP = 0.08; // seconds shaved per interval
 export const SPAWN_INTERVAL_STEP_INTERVAL = 10; // seconds
 export const MIN_SPAWN_INTERVAL = 0.4; // seconds
 

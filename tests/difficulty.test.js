@@ -13,8 +13,9 @@ test("speed never goes above the max", () => {
   assert.equal(speedAt(100000), 200);
 });
 
-test("spawn interval shrinks by 0.05 for every full 10 seconds, down to the min", () => {
+test("spawn interval shrinks by 0.08 for every full 10 seconds, down to the min", () => {
   assert.equal(spawnIntervalAt(0), 1.2);
-  assert.equal(spawnIntervalAt(20), 1.1);
+  assert.equal(spawnIntervalAt(20), 1.04);
+  assert.equal(spawnIntervalAt(100), 0.4);
   assert.equal(spawnIntervalAt(100000), 0.4);
 });
