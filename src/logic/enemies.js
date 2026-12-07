@@ -1,0 +1,37 @@
+import {
+  ENEMY_RADIUS,
+  HERO_X,
+  HERO_Y,
+  HERO_RADIUS,
+  START_SPEED,
+} from "../config.js";
+import { spawnPosition } from "./spawn.js";
+
+export function createEnemy(side, random) {
+  const { x, y } = spawnPosition(side, random);
+  return { x, y, radius: ENEMY_RADIUS, speed: START_SPEED };
+}
+
+// Move straight toward the hero center, never past it.
+export function moveEnemy(enemy, dt) {
+  const dx = HERO_X - enemy.x;
+  const dy = HERO_Y - enemy.y;
+  const distance = Math.hypot(dx, dy);
+  const step = enemy.speed * dt;
+
+  if (distance === 0 || step >= distance) {
+    return { ...enemy, x: HERO_X, y: HERO_Y };
+  }
+
+  return {
+    ...enemy,
+    x: enemy.x + (dx / distance) * step,
+    y: enemy.y + (dy / distance) * step,
+  };
+}
+
+export function hasReachedHero(enemy) {
+  const dx = enemy.x - HERO_X;
+  const dy = enemy.y - HERO_Y;
+  return Math.hypot(dx, dy) < HERO_RADIUS + enemy.radius;
+}

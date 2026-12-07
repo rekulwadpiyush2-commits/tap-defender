@@ -1,0 +1,27 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+
+import { hasReachedHero, moveEnemy } from "../src/logic/enemies.js";
+import { HERO_RADIUS, HERO_X, HERO_Y } from "../src/config.js";
+
+const enemyAt = (x, y) => ({ x, y, radius: 20, speed: 60 });
+
+test("moveEnemy moves exactly speed * dt closer to the hero", () => {
+  const enemy = enemyAt(HERO_X, HERO_Y + 300);
+  const moved = moveEnemy(enemy, 0.5); // 30 px in 0.5 s at 60 px/s
+  const before = Math.hypot(HERO_X - enemy.x, HERO_Y - enemy.y);
+  const after = Math.hypot(HERO_X - moved.x, HERO_Y - moved.y);
+  assert.ok(Math.abs(before - after - 30) < 1e-9);
+});
+
+test("moveEnemy never goes past the hero center", () => {
+  const enemy = enemyAt(HERO_X, HERO_Y + 10);
+  const moved = moveEnemy(enemy, 1000);
+  assert.equal(moved.x, HERO_X);
+  assert.equal(moved.y, HERO_Y);
+});
+
+test("hasReachedHero is false far away and true when touching", () => {
+  assert.equal(hasReachedHero(enemyAt(HERO_X, HERO_Y + 200)), false);
+  assert.equal(hasReachedHero(enemyAt(HERO_X + HERO_RADIUS + 19, HERO_Y)), true);
+});

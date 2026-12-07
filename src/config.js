@@ -4,6 +4,11 @@
 export const PLAY_AREA_WIDTH = 360;
 export const PLAY_AREA_HEIGHT = 640;
 
+// Colors.
+export const COLOR_BACKGROUND = "#10131a";
+export const COLOR_HERO = "#3b82f6";
+export const COLOR_ENEMY = "#ef4444";
+
 // Hero.
 export const HERO_X = 180;
 export const HERO_Y = 320;
