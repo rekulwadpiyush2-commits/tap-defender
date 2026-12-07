@@ -17,5 +17,5 @@ body {
   height: auto;
   aspect-ratio: 360 / 640;
   background: #10131a;
-  touch-action: manipulation;
+  touch-action: none;
 }

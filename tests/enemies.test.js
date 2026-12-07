@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { hasReachedHero, moveEnemy } from "../src/logic/enemies.js";
+import { hasReachedHero, moveEnemy, findTappedEnemy } from "../src/logic/enemies.js";
 import { HERO_RADIUS, HERO_X, HERO_Y } from "../src/config.js";
 
 const enemyAt = (x, y) => ({ x, y, radius: 20, speed: 60 });
@@ -24,4 +24,24 @@ test("moveEnemy never goes past the hero center", () => {
 test("hasReachedHero is false far away and true when touching", () => {
   assert.equal(hasReachedHero(enemyAt(HERO_X, HERO_Y + 200)), false);
   assert.equal(hasReachedHero(enemyAt(HERO_X + HERO_RADIUS + 19, HERO_Y)), true);
+});
+
+test("findTappedEnemy returns -1 when no enemy is close", () => {
+  const enemies = [enemyAt(100, 100)];
+  assert.equal(findTappedEnemy(enemies, 100, 160), -1);
+});
+
+test("findTappedEnemy hits inside radius + forgiveness", () => {
+  const enemies = [enemyAt(100, 100)];
+  assert.equal(findTappedEnemy(enemies, 100, 129), 0);
+});
+
+test("findTappedEnemy misses just outside the forgiveness circle", () => {
+  const enemies = [enemyAt(100, 100)];
+  assert.equal(findTappedEnemy(enemies, 100, 131), -1);
+});
+
+test("findTappedEnemy picks the closest enemy in range", () => {
+  const enemies = [enemyAt(100, 100), enemyAt(112, 100)];
+  assert.equal(findTappedEnemy(enemies, 110, 100), 1);
 });

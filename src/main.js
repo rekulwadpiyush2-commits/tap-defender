@@ -1,6 +1,6 @@
-import { PLAY_AREA_HEIGHT, PLAY_AREA_WIDTH, START_SPAWN_INTERVAL } from "./config.js";
-import { createEnemy, hasReachedHero, moveEnemy } from "./logic/enemies.js";
-import { pickSide } from "./logic/spawn.js";
+import { PLAY_AREA_HEIGHT, PLAY_AREA_WIDTH } from "./config.js";
+import { toGameCoords } from "./logic/coords.js";
+import { createGame, tapGame, updateGame } from "./logic/game.js";
 import { draw } from "./render.js";
 
 const canvas = document.getElementById("game");
@@ -8,33 +8,28 @@ const ctx = canvas.getContext("2d");
 canvas.width = PLAY_AREA_WIDTH;
 canvas.height = PLAY_AREA_HEIGHT;
 
-const state = { enemies: [] };
-let spawnTimer = 0;
+let state = createGame();
 let lastTime = null;
 
-function spawnEnemy() {
-  const side = pickSide(Math.random);
-  state.enemies.push(createEnemy(side, Math.random));
-}
-
-function update(dt) {
-  spawnTimer += dt;
-  while (spawnTimer >= START_SPAWN_INTERVAL) {
-    spawnTimer -= START_SPAWN_INTERVAL;
-    spawnEnemy();
-  }
-
-  state.enemies = state.enemies
-    .map((enemy) => moveEnemy(enemy, dt))
-    .filter((enemy) => !hasReachedHero(enemy));
-}
+canvas.addEventListener("pointerdown", (event) => {
+  event.preventDefault();
+  const rect = canvas.getBoundingClientRect();
+  const { x, y } = toGameCoords(
+    event.clientX,
+    event.clientY,
+    rect,
+    PLAY_AREA_WIDTH,
+    PLAY_AREA_HEIGHT,
+  );
+  state = tapGame(state, x, y);
+});
 
 function frame(now) {
   if (lastTime === null) lastTime = now;
   const dt = Math.min((now - lastTime) / 1000, 0.05);
   lastTime = now;
 
-  if (dt > 0) update(dt);
+  if (dt > 0) state = updateGame(state, dt, Math.random);
   draw(ctx, state);
 
   requestAnimationFrame(frame);

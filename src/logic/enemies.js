@@ -4,6 +4,7 @@ import {
   HERO_Y,
   HERO_RADIUS,
   START_SPEED,
+  TAP_FORGIVENESS,
 } from "../config.js";
 import { spawnPosition } from "./spawn.js";
 
@@ -34,4 +35,20 @@ export function hasReachedHero(enemy) {
   const dx = enemy.x - HERO_X;
   const dy = enemy.y - HERO_Y;
   return Math.hypot(dx, dy) < HERO_RADIUS + enemy.radius;
+}
+
+// Index of the closest enemy under the tap, or -1 when nothing is close enough.
+export function findTappedEnemy(enemies, x, y) {
+  let bestIndex = -1;
+  let bestDistance = Infinity;
+
+  enemies.forEach((enemy, index) => {
+    const distance = Math.hypot(enemy.x - x, enemy.y - y);
+    if (distance <= enemy.radius + TAP_FORGIVENESS && distance < bestDistance) {
+      bestDistance = distance;
+      bestIndex = index;
+    }
+  });
+
+  return bestIndex;
 }
