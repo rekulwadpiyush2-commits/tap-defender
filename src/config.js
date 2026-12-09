@@ -149,3 +149,9 @@ export const MUTE_BUTTON_Y = 8;
 export const MUTE_BUTTON_WIDTH = 60;
 export const MUTE_BUTTON_HEIGHT = 30;
 export const MUTE_TEXT_SIZE = 20;
+
+// Pop effect when an enemy dies.
+export const POP_DURATION = 0.3; // seconds
+export const POP_START_SCALE = 0.6;
+export const POP_END_SCALE = 1.4;
+export const POP_EMOJI = "💥";

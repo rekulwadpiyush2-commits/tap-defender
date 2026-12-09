@@ -46,6 +46,9 @@ import {
   PLAY_AGAIN_Y,
   PLAY_AREA_HEIGHT,
   PLAY_AREA_WIDTH,
+  POP_EMOJI,
+  POP_END_SCALE,
+  POP_START_SCALE,
   POWER_BAR_HEIGHT,
   POWER_BAR_WIDTH,
   POWER_BAR_X,
@@ -66,6 +69,7 @@ import {
   TITLE_Y,
   TOUGH_EMOJI,
 } from "./config.js";
+import { popProgress } from "./logic/effects.js";
 
 function drawEmoji(ctx, emoji, x, y, radius, alpha = 1) {
   const previousAlpha = ctx.globalAlpha;
@@ -213,6 +217,19 @@ export function draw(ctx, state, muted) {
       const alpha = (enemy.hp ?? 2) <= 1 ? HURT_ALPHA : 1;
       drawEmoji(ctx, TOUGH_EMOJI, enemy.x, enemy.y, enemy.radius, alpha);
     }
+  }
+
+  for (const effect of state.effects) {
+    const progress = popProgress(effect);
+    const scale = POP_START_SCALE + (POP_END_SCALE - POP_START_SCALE) * progress;
+    drawEmoji(
+      ctx,
+      POP_EMOJI,
+      effect.x,
+      effect.y,
+      effect.radius * scale,
+      1 - progress,
+    );
   }
 
   ctx.fillStyle = COLOR_TEXT;

@@ -24,6 +24,7 @@ import {
   moveEnemy,
 } from "./enemies.js";
 import { shouldSpawnTough, speedAt, spawnIntervalAt } from "./difficulty.js";
+import { addEffect, ageEffects } from "./effects.js";
 import { addPower, isBombReady } from "./power.js";
 import { pickSide } from "./spawn.js";
 
@@ -41,6 +42,7 @@ export function createGame(started = true, best = 0) {
     gameOverTimer: 0,
     elapsed: 0,
     events: [],
+    effects: [],
   };
 }
 
@@ -84,7 +86,11 @@ export function updateGame(state, dt, random) {
   if (!state.started) return state;
 
   if (state.gameOver) {
-    return { ...state, gameOverTimer: state.gameOverTimer + dt };
+    return {
+      ...state,
+      gameOverTimer: state.gameOverTimer + dt,
+      effects: ageEffects(state.effects, dt),
+    };
   }
 
   const next = {
@@ -129,6 +135,7 @@ export function updateGame(state, dt, random) {
     best: beatBest ? next.score : next.best,
     newBest: beatBest,
     events,
+    effects: ageEffects(next.effects, dt),
   };
 }
 
@@ -167,6 +174,7 @@ export function tapGame(state, x, y) {
     score: state.score + points,
     power: addPower(state.power, POWER_PER_KILL),
     events: [...state.events, "kill"],
+    effects: addEffect(state.effects, enemy),
   };
 }
 
@@ -174,9 +182,18 @@ export function bombGame(state) {
   if (state.gameOver || !isBombReady(state.power)) return state;
 
   let score = state.score;
+  let effects = state.effects;
   for (const enemy of state.enemies) {
     score += enemy.tough ? TOUGH_SCORE_PER_KILL : SCORE_PER_KILL;
+    effects = addEffect(effects, enemy);
   }
 
-  return { ...state, enemies: [], score, power: 0, events: [...state.events, "bomb"] };
+  return {
+    ...state,
+    enemies: [],
+    score,
+    power: 0,
+    events: [...state.events, "bomb"],
+    effects,
+  };
 }
