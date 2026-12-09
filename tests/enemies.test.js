@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { hasReachedHero, moveEnemy, findTappedEnemy } from "../src/logic/enemies.js";
+import { createEnemy, hasReachedHero, moveEnemy, findTappedEnemy } from "../src/logic/enemies.js";
 import { HERO_RADIUS, HERO_X, HERO_Y } from "../src/config.js";
 
 const enemyAt = (x, y) => ({ x, y, radius: 20, speed: 60 });
@@ -44,4 +44,18 @@ test("findTappedEnemy misses just outside the forgiveness circle", () => {
 test("findTappedEnemy picks the closest enemy in range", () => {
   const enemies = [enemyAt(100, 100), enemyAt(112, 100)];
   assert.equal(findTappedEnemy(enemies, 110, 100), 1);
+});
+
+test("createEnemy builds normal and tough enemies from config numbers", () => {
+  const normal = createEnemy("left", () => 0.5, 80, false);
+  assert.equal(normal.hp, 1);
+  assert.equal(normal.radius, 20);
+  assert.equal(normal.speed, 80);
+  assert.equal(normal.tough, false);
+
+  const tough = createEnemy("left", () => 0.5, 80, true);
+  assert.equal(tough.hp, 2);
+  assert.equal(tough.radius, 26);
+  assert.ok(Math.abs(tough.speed - 56) < 1e-9);
+  assert.equal(tough.tough, true);
 });

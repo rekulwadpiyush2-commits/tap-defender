@@ -8,6 +8,8 @@ export const PLAY_AREA_HEIGHT = 640;
 export const COLOR_BACKGROUND = "#10131a";
 export const COLOR_HERO = "#3b82f6";
 export const COLOR_ENEMY = "#ef4444";
+export const COLOR_ENEMY_TOUGH = "#f97316";
+export const COLOR_ENEMY_TOUGH_HURT = "#fde047";
 export const COLOR_TEXT = "#f5f7fa";
 
 // Score text.

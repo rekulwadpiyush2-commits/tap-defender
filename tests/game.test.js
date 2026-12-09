@@ -111,3 +111,20 @@ test("new enemies spawn at the current speed, old ones keep theirs", () => {
   const speeds = next.enemies.map((enemy) => enemy.speed).sort((a, b) => a - b);
   assert.deepEqual(speeds, [60, 75]);
 });
+
+test("first tap on a tough enemy only removes one hit point", () => {
+  const tough = { x: 100, y: 100, radius: 26, speed: 42, hp: 2, tough: true };
+  const state = { ...createGame(), enemies: [tough] };
+  const next = tapGame(state, 100, 100);
+  assert.equal(next.enemies.length, 1);
+  assert.equal(next.enemies[0].hp, 1);
+  assert.equal(next.score, 0);
+});
+
+test("second tap on a tough enemy kills it for 25 points", () => {
+  const hurt = { x: 100, y: 100, radius: 26, speed: 42, hp: 1, tough: true };
+  const state = { ...createGame(), enemies: [hurt] };
+  const next = tapGame(state, 100, 100);
+  assert.equal(next.enemies.length, 0);
+  assert.equal(next.score, 25);
+});

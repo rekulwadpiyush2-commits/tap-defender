@@ -2,6 +2,8 @@ import {
   COLOR_BACKGROUND,
   COLOR_BUTTON,
   COLOR_ENEMY,
+  COLOR_ENEMY_TOUGH,
+  COLOR_ENEMY_TOUGH_HURT,
   COLOR_HEART_LOST,
   COLOR_HERO,
   COLOR_OVERLAY,
@@ -75,8 +77,12 @@ export function draw(ctx, state) {
   ctx.arc(HERO_X, HERO_Y, HERO_RADIUS, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = COLOR_ENEMY;
   for (const enemy of state.enemies) {
+    if (!enemy.tough) {
+      ctx.fillStyle = COLOR_ENEMY;
+    } else {
+      ctx.fillStyle = (enemy.hp ?? 2) <= 1 ? COLOR_ENEMY_TOUGH_HURT : COLOR_ENEMY_TOUGH;
+    }
     ctx.beginPath();
     ctx.arc(enemy.x, enemy.y, enemy.radius, 0, Math.PI * 2);
     ctx.fill();

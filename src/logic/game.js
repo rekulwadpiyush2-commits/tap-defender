@@ -6,6 +6,7 @@ import {
   PLAY_AGAIN_X,
   PLAY_AGAIN_Y,
   SCORE_PER_KILL,
+  TOUGH_SCORE_PER_KILL,
 } from "../config.js";
 import {
   createEnemy,
@@ -13,7 +14,7 @@ import {
   hasReachedHero,
   moveEnemy,
 } from "./enemies.js";
-import { speedAt, spawnIntervalAt } from "./difficulty.js";
+import { shouldSpawnTough, speedAt, spawnIntervalAt } from "./difficulty.js";
 import { pickSide } from "./spawn.js";
 
 export function createGame() {
@@ -28,9 +29,9 @@ export function createGame() {
   };
 }
 
-function spawnEnemy(state, random, speed) {
+function spawnEnemy(state, random, speed, tough) {
   const side = pickSide(random);
-  state.enemies.push(createEnemy(side, random, speed));
+  state.enemies.push(createEnemy(side, random, speed, tough));
 }
 
 function insidePlayAgain(x, y) {
@@ -57,7 +58,8 @@ export function updateGame(state, dt, random) {
   let interval = spawnIntervalAt(next.elapsed);
   while (next.spawnTimer >= interval) {
     next.spawnTimer -= interval;
-    spawnEnemy(next, random, speedAt(next.elapsed));
+    const tough = shouldSpawnTough(next.elapsed, random);
+    spawnEnemy(next, random, speedAt(next.elapsed), tough);
     interval = spawnIntervalAt(next.elapsed);
   }
 
@@ -92,7 +94,16 @@ export function tapGame(state, x, y) {
   if (index === -1) return state;
 
   const enemies = state.enemies.slice();
-  enemies.splice(index, 1);
+  const enemy = enemies[index];
+  const hp = (enemy.hp ?? 1) - 1;
 
-  return { ...state, enemies, score: state.score + SCORE_PER_KILL };
+  if (hp > 0) {
+    enemies[index] = { ...enemy, hp };
+    return { ...state, enemies };
+  }
+
+  enemies.splice(index, 1);
+  const points = enemy.tough ? TOUGH_SCORE_PER_KILL : SCORE_PER_KILL;
+
+  return { ...state, enemies, score: state.score + points };
 }

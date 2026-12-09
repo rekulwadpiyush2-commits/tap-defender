@@ -1,16 +1,32 @@
 import {
+  ENEMY_HIT_POINTS,
   ENEMY_RADIUS,
   HERO_X,
   HERO_Y,
   HERO_RADIUS,
   START_SPEED,
   TAP_FORGIVENESS,
+  TOUGH_ENEMY_HIT_POINTS,
+  TOUGH_ENEMY_RADIUS,
+  TOUGH_ENEMY_SPEED_FACTOR,
 } from "../config.js";
 import { spawnPosition } from "./spawn.js";
 
-export function createEnemy(side, random, speed = START_SPEED) {
+export function createEnemy(side, random, speed = START_SPEED, tough = false) {
   const { x, y } = spawnPosition(side, random);
-  return { x, y, radius: ENEMY_RADIUS, speed };
+
+  if (tough) {
+    return {
+      x,
+      y,
+      radius: TOUGH_ENEMY_RADIUS,
+      speed: speed * TOUGH_ENEMY_SPEED_FACTOR,
+      hp: TOUGH_ENEMY_HIT_POINTS,
+      tough: true,
+    };
+  }
+
+  return { x, y, radius: ENEMY_RADIUS, speed, hp: ENEMY_HIT_POINTS, tough: false };
 }
 
 // Move straight toward the hero center, never past it.
