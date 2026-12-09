@@ -82,7 +82,7 @@ test("a tap on the button after the delay starts a fresh game", () => {
     enemies: [enemyAt(50, 50)],
   };
   const next = tapGame(state, buttonCenter.x, buttonCenter.y);
-  assert.deepEqual(next, createGame());
+  assert.deepEqual(next, { ...createGame(), events: ["start"] });
 });
 
 test("a tap outside the button after the delay changes nothing", () => {
@@ -241,4 +241,51 @@ test("Play again keeps the best score", () => {
   assert.equal(next.started, true);
   assert.equal(next.best, 40);
   assert.equal(next.gameOver, false);
+});
+
+test("taps record kill, hurt, or no event at all", () => {
+  const killState = { ...createGame(), enemies: [enemyAt(100, 100)] };
+  assert.deepEqual(tapGame(killState, 100, 100).events, ["kill"]);
+
+  const tough = { x: 100, y: 100, radius: 26, speed: 42, hp: 2, tough: true };
+  const hurtState = { ...createGame(), enemies: [tough] };
+  assert.deepEqual(tapGame(hurtState, 100, 100).events, ["hurt"]);
+
+  const missState = { ...createGame(), enemies: [enemyAt(100, 100)] };
+  assert.deepEqual(tapGame(missState, 300, 300).events, []);
+});
+
+test("the bomb adds exactly one bomb event", () => {
+  const state = {
+    ...createGame(),
+    power: 100,
+    enemies: [enemyAt(100, 100), enemyAt(120, 100)],
+  };
+  const next = tapGame(state, bombCenter.x, bombCenter.y);
+  assert.deepEqual(next.events, ["bomb"]);
+});
+
+test("a life lost records lifeLost, the last life records gameOver instead", () => {
+  const state = { ...createGame(), enemies: [enemyAt(HERO_X + 10, HERO_Y)] };
+  const next = updateGame(state, 0.016, () => 0.5);
+  assert.deepEqual(next.events, ["lifeLost"]);
+
+  const last = updateGame(
+    { ...createGame(), lives: 1, enemies: [enemyAt(HERO_X + 10, HERO_Y)] },
+    0.016,
+    () => 0.5,
+  );
+  assert.deepEqual(last.events, ["gameOver"]);
+});
+
+test("Start and Play again both return a fresh game with a start event", () => {
+  const started = tapGame(createGame(false, 7), startCenter.x, startCenter.y);
+  assert.deepEqual(started.events, ["start"]);
+
+  const again = tapGame(
+    { ...createGame(true, 7), gameOver: true, gameOverTimer: 0.7 },
+    buttonCenter.x,
+    buttonCenter.y,
+  );
+  assert.deepEqual(again.events, ["start"]);
 });

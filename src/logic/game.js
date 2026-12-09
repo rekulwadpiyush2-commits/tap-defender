@@ -40,7 +40,12 @@ export function createGame(started = true, best = 0) {
     gameOver: false,
     gameOverTimer: 0,
     elapsed: 0,
+    events: [],
   };
+}
+
+function startGame(best) {
+  return { ...createGame(true, best), events: ["start"] };
 }
 
 function spawnEnemy(state, random, speed, tough) {
@@ -98,12 +103,16 @@ export function updateGame(state, dt, random) {
   }
 
   let lives = next.lives;
+  const events = next.events.slice();
   const survivors = [];
 
   for (const enemy of next.enemies) {
     const moved = moveEnemy(enemy, dt);
     if (hasReachedHero(moved)) {
-      lives -= 1;
+      if (lives > 0) {
+        lives -= 1;
+        events.push(lives > 0 ? "lifeLost" : "gameOver");
+      }
     } else {
       survivors.push(moved);
     }
@@ -119,18 +128,19 @@ export function updateGame(state, dt, random) {
     gameOver,
     best: beatBest ? next.score : next.best,
     newBest: beatBest,
+    events,
   };
 }
 
 export function tapGame(state, x, y) {
   if (!state.started) {
-    if (insideStartButton(x, y)) return createGame(true, state.best);
+    if (insideStartButton(x, y)) return startGame(state.best);
     return state;
   }
 
   if (state.gameOver) {
     if (state.gameOverTimer < GAME_OVER_TAP_DELAY) return state;
-    if (insidePlayAgain(x, y)) return createGame(true, state.best);
+    if (insidePlayAgain(x, y)) return startGame(state.best);
     return state;
   }
 
@@ -145,7 +155,7 @@ export function tapGame(state, x, y) {
 
   if (hp > 0) {
     enemies[index] = { ...enemy, hp };
-    return { ...state, enemies };
+    return { ...state, enemies, events: [...state.events, "hurt"] };
   }
 
   enemies.splice(index, 1);
@@ -156,6 +166,7 @@ export function tapGame(state, x, y) {
     enemies,
     score: state.score + points,
     power: addPower(state.power, POWER_PER_KILL),
+    events: [...state.events, "kill"],
   };
 }
 
@@ -167,5 +178,5 @@ export function bombGame(state) {
     score += enemy.tough ? TOUGH_SCORE_PER_KILL : SCORE_PER_KILL;
   }
 
-  return { ...state, enemies: [], score, power: 0 };
+  return { ...state, enemies: [], score, power: 0, events: [...state.events, "bomb"] };
 }

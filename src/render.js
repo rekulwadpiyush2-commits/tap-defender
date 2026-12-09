@@ -31,6 +31,11 @@ import {
   HERO_Y,
   HURT_ALPHA,
   LIVES,
+  MUTE_BUTTON_HEIGHT,
+  MUTE_BUTTON_WIDTH,
+  MUTE_BUTTON_X,
+  MUTE_BUTTON_Y,
+  MUTE_TEXT_SIZE,
   NEW_BEST_TEXT,
   NEW_BEST_TEXT_SIZE,
   NEW_BEST_Y,
@@ -112,6 +117,21 @@ function drawBombButton(ctx, ready) {
   );
 }
 
+function drawMuteButton(ctx, muted) {
+  ctx.fillStyle = COLOR_BOMB_NOT_READY;
+  ctx.fillRect(MUTE_BUTTON_X, MUTE_BUTTON_Y, MUTE_BUTTON_WIDTH, MUTE_BUTTON_HEIGHT);
+
+  ctx.fillStyle = COLOR_TEXT;
+  ctx.font = `${MUTE_TEXT_SIZE}px ${EMOJI_FONT_FAMILY}`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(
+    muted ? "🔇" : "🔊",
+    MUTE_BUTTON_X + MUTE_BUTTON_WIDTH / 2,
+    MUTE_BUTTON_Y + MUTE_BUTTON_HEIGHT / 2,
+  );
+}
+
 function drawStart(ctx, best) {
   drawEmoji(ctx, HERO_EMOJI, HERO_X, HERO_Y, HERO_RADIUS);
 
@@ -174,12 +194,13 @@ function drawGameOver(ctx, state) {
 }
 
 // Drawing only: clears the canvas and paints the current state.
-export function draw(ctx, state) {
+export function draw(ctx, state, muted) {
   ctx.fillStyle = COLOR_BACKGROUND;
   ctx.fillRect(0, 0, PLAY_AREA_WIDTH, PLAY_AREA_HEIGHT);
 
   if (!state.started) {
     drawStart(ctx, state.best);
+    drawMuteButton(ctx, muted);
     return;
   }
 
@@ -207,4 +228,6 @@ export function draw(ctx, state) {
   if (state.gameOver) {
     drawGameOver(ctx, state);
   }
+
+  drawMuteButton(ctx, muted);
 }

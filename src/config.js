@@ -132,3 +132,20 @@ export const EMOJI_FONT_SCALE = 2;
 export const HURT_ALPHA = 0.55;
 export const EMOJI_FONT_FAMILY =
   "'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
+
+// Sound effects (Web Audio): frequency in Hz, duration in seconds, volume low.
+export const SOUNDS = {
+  kill: { wave: "square", start: 660, duration: 0.08, volume: 0.12 },
+  hurt: { wave: "square", start: 330, duration: 0.07, volume: 0.1 },
+  bomb: { wave: "sawtooth", start: 300, end: 50, duration: 0.45, volume: 0.12 },
+  lifeLost: { wave: "sawtooth", start: 200, end: 100, duration: 0.25, volume: 0.1 },
+  gameOver: { wave: "sawtooth", start: 300, end: 60, duration: 0.7, volume: 0.12 },
+  start: { wave: "square", start: 440, end: 880, duration: 0.15, volume: 0.1 },
+};
+
+// Mute button rectangle and label size.
+export const MUTE_BUTTON_X = 150;
+export const MUTE_BUTTON_Y = 8;
+export const MUTE_BUTTON_WIDTH = 60;
+export const MUTE_BUTTON_HEIGHT = 30;
+export const MUTE_TEXT_SIZE = 20;
