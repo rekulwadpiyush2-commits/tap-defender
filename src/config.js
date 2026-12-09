@@ -155,3 +155,11 @@ export const POP_DURATION = 0.3; // seconds
 export const POP_START_SCALE = 0.6;
 export const POP_END_SCALE = 1.4;
 export const POP_EMOJI = "💥";
+
+// Fast enemy (bat).
+export const FAST_RADIUS = 14;
+export const FAST_SPEED_FACTOR = 1.8;
+export const FAST_START_TIME = 75; // seconds
+export const FAST_CHANCE = 0.15;
+export const FAST_SCORE = 15;
+export const FAST_EMOJI = "🦇";

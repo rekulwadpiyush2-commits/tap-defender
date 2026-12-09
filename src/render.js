@@ -20,6 +20,7 @@ import {
   EMOJI_FONT_FAMILY,
   EMOJI_FONT_SCALE,
   ENEMY_EMOJI,
+  FAST_EMOJI,
   GAME_OVER_BEST_TEXT_SIZE,
   GAME_OVER_BEST_Y,
   GAME_OVER_SCORE_SIZE,
@@ -211,7 +212,9 @@ export function draw(ctx, state, muted) {
   drawEmoji(ctx, HERO_EMOJI, HERO_X, HERO_Y, HERO_RADIUS);
 
   for (const enemy of state.enemies) {
-    if (!enemy.tough) {
+    if (enemy.fast) {
+      drawEmoji(ctx, FAST_EMOJI, enemy.x, enemy.y, enemy.radius);
+    } else if (!enemy.tough) {
       drawEmoji(ctx, ENEMY_EMOJI, enemy.x, enemy.y, enemy.radius);
     } else {
       const alpha = (enemy.hp ?? 2) <= 1 ? HURT_ALPHA : 1;

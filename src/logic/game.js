@@ -10,20 +10,19 @@ import {
   PLAY_AGAIN_X,
   PLAY_AGAIN_Y,
   POWER_PER_KILL,
-  SCORE_PER_KILL,
   START_BUTTON_HEIGHT,
   START_BUTTON_WIDTH,
   START_BUTTON_X,
   START_BUTTON_Y,
-  TOUGH_SCORE_PER_KILL,
 } from "../config.js";
 import {
   createEnemy,
   findTappedEnemy,
   hasReachedHero,
   moveEnemy,
+  pointsFor,
 } from "./enemies.js";
-import { shouldSpawnTough, speedAt, spawnIntervalAt } from "./difficulty.js";
+import { pickEnemyKind, speedAt, spawnIntervalAt } from "./difficulty.js";
 import { addEffect, ageEffects } from "./effects.js";
 import { addPower, isBombReady } from "./power.js";
 import { pickSide } from "./spawn.js";
@@ -50,9 +49,9 @@ function startGame(best) {
   return { ...createGame(true, best), events: ["start"] };
 }
 
-function spawnEnemy(state, random, speed, tough) {
+function spawnEnemy(state, random, speed, tough, fast) {
   const side = pickSide(random);
-  state.enemies.push(createEnemy(side, random, speed, tough));
+  state.enemies.push(createEnemy(side, random, speed, tough, fast));
 }
 
 function insidePlayAgain(x, y) {
@@ -103,8 +102,8 @@ export function updateGame(state, dt, random) {
   let interval = spawnIntervalAt(next.elapsed);
   while (next.spawnTimer >= interval) {
     next.spawnTimer -= interval;
-    const tough = shouldSpawnTough(next.elapsed, random);
-    spawnEnemy(next, random, speedAt(next.elapsed), tough);
+    const kind = pickEnemyKind(next.elapsed, random);
+    spawnEnemy(next, random, speedAt(next.elapsed), kind === "tough", kind === "fast");
     interval = spawnIntervalAt(next.elapsed);
   }
 
@@ -166,7 +165,7 @@ export function tapGame(state, x, y) {
   }
 
   enemies.splice(index, 1);
-  const points = enemy.tough ? TOUGH_SCORE_PER_KILL : SCORE_PER_KILL;
+  const points = pointsFor(enemy);
 
   return {
     ...state,
@@ -184,7 +183,7 @@ export function bombGame(state) {
   let score = state.score;
   let effects = state.effects;
   for (const enemy of state.enemies) {
-    score += enemy.tough ? TOUGH_SCORE_PER_KILL : SCORE_PER_KILL;
+    score += pointsFor(enemy);
     effects = addEffect(effects, enemy);
   }
 

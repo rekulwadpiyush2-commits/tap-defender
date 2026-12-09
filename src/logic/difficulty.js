@@ -1,4 +1,6 @@
 import {
+  FAST_CHANCE,
+  FAST_START_TIME,
   MAX_SPEED,
   MIN_SPAWN_INTERVAL,
   SPAWN_INTERVAL_STEP,
@@ -27,4 +29,21 @@ export function spawnIntervalAt(elapsed) {
 // Tough enemies only appear after their start time, and only on a lucky roll.
 export function shouldSpawnTough(elapsed, random) {
   return elapsed >= TOUGH_ENEMY_START_TIME && random() < TOUGH_ENEMY_CHANCE;
+}
+
+// One roll picks the kind: tough range first, then the fast range.
+export function pickEnemyKind(elapsed, random) {
+  const roll = random();
+  const fastStart = TOUGH_ENEMY_CHANCE;
+  const fastEnd = TOUGH_ENEMY_CHANCE + FAST_CHANCE;
+
+  if (elapsed >= TOUGH_ENEMY_START_TIME && roll < TOUGH_ENEMY_CHANCE) {
+    return "tough";
+  }
+
+  if (elapsed >= FAST_START_TIME && roll >= fastStart && roll < fastEnd) {
+    return "fast";
+  }
+
+  return "normal";
 }
