@@ -1,5 +1,14 @@
 import {
+  BOMB_BUTTON_HEIGHT,
+  BOMB_BUTTON_WIDTH,
+  BOMB_BUTTON_X,
+  BOMB_BUTTON_Y,
+  BOMB_TEXT_SIZE,
   COLOR_BACKGROUND,
+  COLOR_BOMB_NOT_READY,
+  COLOR_BOMB_NOT_READY_TEXT,
+  COLOR_BOMB_READY,
+  COLOR_BOMB_READY_TEXT,
   COLOR_BUTTON,
   COLOR_ENEMY,
   COLOR_ENEMY_TOUGH,
@@ -7,6 +16,8 @@ import {
   COLOR_HEART_LOST,
   COLOR_HERO,
   COLOR_OVERLAY,
+  COLOR_POWER_BAR_BACKGROUND,
+  COLOR_POWER_BAR_FILL,
   COLOR_TEXT,
   GAME_OVER_SCORE_SIZE,
   GAME_OVER_TITLE_SIZE,
@@ -22,6 +33,11 @@ import {
   PLAY_AGAIN_Y,
   PLAY_AREA_HEIGHT,
   PLAY_AREA_WIDTH,
+  POWER_BAR_HEIGHT,
+  POWER_BAR_WIDTH,
+  POWER_BAR_X,
+  POWER_BAR_Y,
+  POWER_MAX,
   SCORE_TEXT_SIZE,
   SCORE_TEXT_X,
   SCORE_TEXT_Y,
@@ -39,6 +55,32 @@ function drawHearts(ctx, lives) {
     ctx.fillStyle = i < lives ? COLOR_ENEMY : COLOR_HEART_LOST;
     ctx.fillText("♥", right - i * gap, SCORE_TEXT_Y);
   }
+}
+
+function drawPowerBar(ctx, power) {
+  ctx.fillStyle = COLOR_POWER_BAR_BACKGROUND;
+  ctx.fillRect(POWER_BAR_X, POWER_BAR_Y, POWER_BAR_WIDTH, POWER_BAR_HEIGHT);
+
+  const ratio = Math.max(0, Math.min(power / POWER_MAX, 1));
+  if (ratio > 0) {
+    ctx.fillStyle = COLOR_POWER_BAR_FILL;
+    ctx.fillRect(POWER_BAR_X, POWER_BAR_Y, POWER_BAR_WIDTH * ratio, POWER_BAR_HEIGHT);
+  }
+}
+
+function drawBombButton(ctx, ready) {
+  ctx.fillStyle = ready ? COLOR_BOMB_READY : COLOR_BOMB_NOT_READY;
+  ctx.fillRect(BOMB_BUTTON_X, BOMB_BUTTON_Y, BOMB_BUTTON_WIDTH, BOMB_BUTTON_HEIGHT);
+
+  ctx.fillStyle = ready ? COLOR_BOMB_READY_TEXT : COLOR_BOMB_NOT_READY_TEXT;
+  ctx.font = `${BOMB_TEXT_SIZE}px system-ui, sans-serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(
+    "BOMB",
+    BOMB_BUTTON_X + BOMB_BUTTON_WIDTH / 2,
+    BOMB_BUTTON_Y + BOMB_BUTTON_HEIGHT / 2,
+  );
 }
 
 function drawGameOver(ctx, score) {
@@ -95,6 +137,8 @@ export function draw(ctx, state) {
   ctx.fillText(`Score: ${state.score}`, SCORE_TEXT_X, SCORE_TEXT_Y);
 
   drawHearts(ctx, state.lives);
+  drawPowerBar(ctx, state.power);
+  drawBombButton(ctx, state.power === POWER_MAX);
 
   if (state.gameOver) {
     drawGameOver(ctx, state.score);

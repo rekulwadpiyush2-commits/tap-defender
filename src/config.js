@@ -59,6 +59,29 @@ export const TOUGH_ENEMY_START_TIME = 30; // seconds
 export const POWER_PER_KILL = 10;
 export const POWER_MAX = 100;
 
+// Power bar rectangle (game space).
+export const POWER_BAR_X = 20;
+export const POWER_BAR_Y = 545;
+export const POWER_BAR_WIDTH = 320;
+export const POWER_BAR_HEIGHT = 14;
+
+// Bomb button rectangle (game space).
+export const BOMB_BUTTON_X = 110;
+export const BOMB_BUTTON_Y = 570;
+export const BOMB_BUTTON_WIDTH = 140;
+export const BOMB_BUTTON_HEIGHT = 50;
+
+// Power bar and bomb button colors.
+export const COLOR_POWER_BAR_BACKGROUND = "#2a2f3a";
+export const COLOR_POWER_BAR_FILL = "#22c55e";
+export const COLOR_BOMB_READY = "#fde047";
+export const COLOR_BOMB_READY_TEXT = "#10131a";
+export const COLOR_BOMB_NOT_READY = "#3a4150";
+export const COLOR_BOMB_NOT_READY_TEXT = "#cbd5e1";
+
+// Bomb button label.
+export const BOMB_TEXT_SIZE = 20;
+
 // Game over.
 export const GAME_OVER_TAP_DELAY = 0.6;
 

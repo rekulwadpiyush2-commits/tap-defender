@@ -3,6 +3,10 @@ import assert from "node:assert/strict";
 
 import { createGame, tapGame, updateGame } from "../src/logic/game.js";
 import {
+  BOMB_BUTTON_HEIGHT,
+  BOMB_BUTTON_WIDTH,
+  BOMB_BUTTON_X,
+  BOMB_BUTTON_Y,
   HERO_X,
   HERO_Y,
   PLAY_AGAIN_HEIGHT,
@@ -15,6 +19,10 @@ const enemyAt = (x, y) => ({ x, y, radius: 20, speed: 60 });
 const buttonCenter = {
   x: PLAY_AGAIN_X + PLAY_AGAIN_WIDTH / 2,
   y: PLAY_AGAIN_Y + PLAY_AGAIN_HEIGHT / 2,
+};
+const bombCenter = {
+  x: BOMB_BUTTON_X + BOMB_BUTTON_WIDTH / 2,
+  y: BOMB_BUTTON_Y + BOMB_BUTTON_HEIGHT / 2,
 };
 
 test("an enemy reaching the hero costs exactly 1 life and is removed", () => {
@@ -127,4 +135,50 @@ test("second tap on a tough enemy kills it for 25 points", () => {
   const next = tapGame(state, 100, 100);
   assert.equal(next.enemies.length, 0);
   assert.equal(next.score, 25);
+});
+
+test("killing a normal enemy adds exactly 10 power", () => {
+  const state = { ...createGame(), enemies: [enemyAt(100, 100)] };
+  const next = tapGame(state, 100, 100);
+  assert.equal(next.power, 10);
+});
+
+test("a first tap on a tough enemy (damage only) adds no power", () => {
+  const tough = { x: 100, y: 100, radius: 26, speed: 42, hp: 2, tough: true };
+  const state = { ...createGame(), enemies: [tough] };
+  const next = tapGame(state, 100, 100);
+  assert.equal(next.power, 0);
+});
+
+test("a full bar bomb clears 2 normal and 1 tough enemy for 45 points", () => {
+  const tough = { x: 140, y: 100, radius: 26, speed: 42, hp: 2, tough: true };
+  const state = {
+    ...createGame(),
+    power: 100,
+    enemies: [enemyAt(100, 100), enemyAt(120, 100), tough],
+  };
+  const next = tapGame(state, bombCenter.x, bombCenter.y);
+  assert.equal(next.enemies.length, 0);
+  assert.equal(next.score, 45);
+  assert.equal(next.power, 0);
+});
+
+test("a bomb tap with a not-full bar changes nothing and spares a covered enemy", () => {
+  const state = {
+    ...createGame(),
+    power: 90,
+    enemies: [enemyAt(bombCenter.x, bombCenter.y)],
+  };
+  assert.equal(tapGame(state, bombCenter.x, bombCenter.y), state);
+});
+
+test("the bomb does nothing when gameOver is true", () => {
+  const state = {
+    ...createGame(),
+    gameOver: true,
+    gameOverTimer: 0.7,
+    power: 100,
+    enemies: [enemyAt(100, 100)],
+  };
+  assert.equal(tapGame(state, bombCenter.x, bombCenter.y), state);
 });

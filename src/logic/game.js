@@ -1,10 +1,15 @@
 import {
+  BOMB_BUTTON_HEIGHT,
+  BOMB_BUTTON_WIDTH,
+  BOMB_BUTTON_X,
+  BOMB_BUTTON_Y,
   GAME_OVER_TAP_DELAY,
   LIVES,
   PLAY_AGAIN_HEIGHT,
   PLAY_AGAIN_WIDTH,
   PLAY_AGAIN_X,
   PLAY_AGAIN_Y,
+  POWER_PER_KILL,
   SCORE_PER_KILL,
   TOUGH_SCORE_PER_KILL,
 } from "../config.js";
@@ -15,6 +20,7 @@ import {
   moveEnemy,
 } from "./enemies.js";
 import { shouldSpawnTough, speedAt, spawnIntervalAt } from "./difficulty.js";
+import { addPower, isBombReady } from "./power.js";
 import { pickSide } from "./spawn.js";
 
 export function createGame() {
@@ -23,6 +29,7 @@ export function createGame() {
     spawnTimer: 0,
     score: 0,
     lives: LIVES,
+    power: 0,
     gameOver: false,
     gameOverTimer: 0,
     elapsed: 0,
@@ -40,6 +47,15 @@ function insidePlayAgain(x, y) {
     x <= PLAY_AGAIN_X + PLAY_AGAIN_WIDTH &&
     y >= PLAY_AGAIN_Y &&
     y <= PLAY_AGAIN_Y + PLAY_AGAIN_HEIGHT
+  );
+}
+
+function insideBombButton(x, y) {
+  return (
+    x >= BOMB_BUTTON_X &&
+    x <= BOMB_BUTTON_X + BOMB_BUTTON_WIDTH &&
+    y >= BOMB_BUTTON_Y &&
+    y <= BOMB_BUTTON_Y + BOMB_BUTTON_HEIGHT
   );
 }
 
@@ -90,6 +106,8 @@ export function tapGame(state, x, y) {
     return state;
   }
 
+  if (insideBombButton(x, y)) return bombGame(state);
+
   const index = findTappedEnemy(state.enemies, x, y);
   if (index === -1) return state;
 
@@ -105,5 +123,21 @@ export function tapGame(state, x, y) {
   enemies.splice(index, 1);
   const points = enemy.tough ? TOUGH_SCORE_PER_KILL : SCORE_PER_KILL;
 
-  return { ...state, enemies, score: state.score + points };
+  return {
+    ...state,
+    enemies,
+    score: state.score + points,
+    power: addPower(state.power, POWER_PER_KILL),
+  };
+}
+
+export function bombGame(state) {
+  if (state.gameOver || !isBombReady(state.power)) return state;
+
+  let score = state.score;
+  for (const enemy of state.enemies) {
+    score += enemy.tough ? TOUGH_SCORE_PER_KILL : SCORE_PER_KILL;
+  }
+
+  return { ...state, enemies: [], score, power: 0 };
 }
