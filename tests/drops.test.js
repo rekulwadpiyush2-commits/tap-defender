@@ -49,12 +49,12 @@ test("findTappedDrop finds the closest drop in range or -1", () => {
 });
 
 test("rollDrop needs the chance roll and a useful drop type", () => {
-  assert.equal(rollDrop(() => 0.0, 3), null);
+  assert.equal(rollDrop(() => 0.0, 3), "shield");
   assert.equal(rollDrop(sequence(0.02, 0.0), 2), "heal");
   assert.equal(rollDrop(() => 0.2, 2), null);
 });
 
-test("a tap kill drops a heal only below 3 lives, at the enemy position", () => {
+test("a tap kill drops a heal only below 3 lives, and a shield at full hearts", () => {
   const low = {
     ...createGame(),
     lives: 2,
@@ -71,8 +71,9 @@ test("a tap kill drops a heal only below 3 lives, at the enemy position", () => 
     lives: 3,
     enemies: [enemyAt(100, 120)],
   };
-  const noDrop = tapGame(full, 100, 120, sequence(0.02, 0.0));
-  assert.equal(noDrop.drops.length, 0);
+  const noHeal = tapGame(full, 100, 120, sequence(0.02, 0.0));
+  assert.equal(noHeal.drops.length, 1);
+  assert.equal(noHeal.drops[0].type, "shield");
 });
 
 test("tapping a heal gives one life, removes the drop and adds the heal event", () => {

@@ -10,6 +10,7 @@ import {
   PLAY_AGAIN_X,
   PLAY_AGAIN_Y,
   POWER_PER_KILL,
+  SHIELD_DURATION,
   START_BUTTON_HEIGHT,
   START_BUTTON_WIDTH,
   START_BUTTON_X,
@@ -40,6 +41,7 @@ export function createGame(started = true, best = 0) {
     score: 0,
     lives: LIVES,
     power: 0,
+    shield: 0,
     started,
     best,
     newBest: false,
@@ -116,12 +118,16 @@ export function updateGame(state, dt, random) {
 
   let lives = next.lives;
   const events = next.events.slice();
+  const shielded = next.shield > 0;
+  const shield = Math.max(0, next.shield - dt);
   const survivors = [];
 
   for (const enemy of next.enemies) {
     const moved = moveEnemy(enemy, dt);
     if (hasReachedHero(moved)) {
-      if (lives > 0) {
+      if (shielded) {
+        events.push("block");
+      } else if (lives > 0) {
         lives -= 1;
         events.push(lives > 0 ? "lifeLost" : "gameOver");
       }
@@ -137,6 +143,7 @@ export function updateGame(state, dt, random) {
     ...next,
     enemies: survivors,
     lives: Math.max(0, lives),
+    shield,
     gameOver,
     best: beatBest ? next.score : next.best,
     newBest: beatBest,
@@ -172,6 +179,16 @@ export function tapGame(state, x, y, random = Math.random) {
         drops,
         lives: Math.min(state.lives + 1, LIVES),
         events: [...state.events, "heal"],
+      };
+    }
+
+    if (drop.type === "shield") {
+      drops.splice(dropIndex, 1);
+      return {
+        ...state,
+        drops,
+        shield: SHIELD_DURATION,
+        events: [...state.events, "shield"],
       };
     }
 

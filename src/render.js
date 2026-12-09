@@ -62,6 +62,12 @@ import {
   SCORE_TEXT_SIZE,
   SCORE_TEXT_X,
   SCORE_TEXT_Y,
+  SHIELD_BLINK_TIME,
+  SHIELD_COLOR,
+  SHIELD_EMOJI,
+  SHIELD_FADED_FACTOR,
+  SHIELD_FILL_ALPHA,
+  SHIELD_RING_PADDING,
   START_BEST_TEXT_SIZE,
   START_BEST_Y,
   START_BUTTON_HEIGHT,
@@ -141,6 +147,27 @@ function drawMuteButton(ctx, muted) {
   );
 }
 
+function drawShield(ctx, shield) {
+  if (shield <= 0) return;
+
+  const factor = shield < SHIELD_BLINK_TIME ? SHIELD_FADED_FACTOR : 1;
+  const previousAlpha = ctx.globalAlpha;
+
+  ctx.beginPath();
+  ctx.arc(HERO_X, HERO_Y, HERO_RADIUS + SHIELD_RING_PADDING, 0, Math.PI * 2);
+
+  ctx.fillStyle = SHIELD_COLOR;
+  ctx.globalAlpha = factor * SHIELD_FILL_ALPHA;
+  ctx.fill();
+
+  ctx.globalAlpha = factor;
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = SHIELD_COLOR;
+  ctx.stroke();
+
+  ctx.globalAlpha = previousAlpha;
+}
+
 function drawStart(ctx, best) {
   drawEmoji(ctx, HERO_EMOJI, HERO_X, HERO_Y, HERO_RADIUS);
 
@@ -213,6 +240,7 @@ export function draw(ctx, state, muted) {
     return;
   }
 
+  drawShield(ctx, state.shield);
   drawEmoji(ctx, HERO_EMOJI, HERO_X, HERO_Y, HERO_RADIUS);
 
   for (const enemy of state.enemies) {
@@ -227,16 +255,11 @@ export function draw(ctx, state, muted) {
   }
 
   for (const drop of state.drops) {
-    if (drop.type !== "heal") continue;
+    const emoji =
+      drop.type === "heal" ? HEAL_EMOJI : drop.type === "shield" ? SHIELD_EMOJI : null;
+    if (!emoji) continue;
     const fading = drop.age >= DROP_LIFETIME - DROP_BLINK_TIME;
-    drawEmoji(
-      ctx,
-      HEAL_EMOJI,
-      drop.x,
-      drop.y,
-      drop.radius,
-      fading ? DROP_FADED_ALPHA : 1,
-    );
+    drawEmoji(ctx, emoji, drop.x, drop.y, drop.radius, fading ? DROP_FADED_ALPHA : 1);
   }
 
   for (const effect of state.effects) {

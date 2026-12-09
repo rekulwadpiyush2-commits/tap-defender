@@ -142,6 +142,8 @@ export const SOUNDS = {
   gameOver: { wave: "sawtooth", start: 300, end: 60, duration: 0.7, volume: 0.12 },
   start: { wave: "square", start: 440, end: 880, duration: 0.15, volume: 0.1 },
   heal: { wave: "sine", start: 523, end: 1047, duration: 0.25, volume: 0.12 },
+  shield: { wave: "triangle", start: 440, end: 880, duration: 0.2, volume: 0.12 },
+  block: { wave: "triangle", start: 700, duration: 0.08, volume: 0.1 },
 };
 
 // Mute button rectangle and label size.
@@ -172,3 +174,12 @@ export const DROP_BLINK_TIME = 1; // seconds before the end when the drop fades
 export const DROP_RADIUS = 12;
 export const DROP_FADED_ALPHA = 0.5;
 export const HEAL_EMOJI = "❤️";
+
+// Shield drop.
+export const SHIELD_DURATION = 5; // seconds
+export const SHIELD_BLINK_TIME = 1; // seconds before the end when the ring fades
+export const SHIELD_EMOJI = "🛡️";
+export const SHIELD_COLOR = "#38bdf8";
+export const SHIELD_RING_PADDING = 10; // pixels around the hero radius
+export const SHIELD_FILL_ALPHA = 0.25;
+export const SHIELD_FADED_FACTOR = 0.4; // opacity factor during the last blink second

@@ -36,7 +36,7 @@ export function findTappedDrop(drops, x, y) {
 
 // Only drops that are useful right now are allowed to appear.
 export function allowedDropTypes(lives) {
-  return lives < LIVES ? ["heal"] : [];
+  return lives < LIVES ? ["heal", "shield"] : ["shield"];
 }
 
 // One roll decides whether a drop appears, a second one picks its type.
