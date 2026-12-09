@@ -11,6 +11,10 @@ import {
   PLAY_AGAIN_Y,
   POWER_PER_KILL,
   SCORE_PER_KILL,
+  START_BUTTON_HEIGHT,
+  START_BUTTON_WIDTH,
+  START_BUTTON_X,
+  START_BUTTON_Y,
   TOUGH_SCORE_PER_KILL,
 } from "../config.js";
 import {
@@ -23,13 +27,16 @@ import { shouldSpawnTough, speedAt, spawnIntervalAt } from "./difficulty.js";
 import { addPower, isBombReady } from "./power.js";
 import { pickSide } from "./spawn.js";
 
-export function createGame() {
+export function createGame(started = true, best = 0) {
   return {
     enemies: [],
     spawnTimer: 0,
     score: 0,
     lives: LIVES,
     power: 0,
+    started,
+    best,
+    newBest: false,
     gameOver: false,
     gameOverTimer: 0,
     elapsed: 0,
@@ -59,7 +66,18 @@ function insideBombButton(x, y) {
   );
 }
 
+function insideStartButton(x, y) {
+  return (
+    x >= START_BUTTON_X &&
+    x <= START_BUTTON_X + START_BUTTON_WIDTH &&
+    y >= START_BUTTON_Y &&
+    y <= START_BUTTON_Y + START_BUTTON_HEIGHT
+  );
+}
+
 export function updateGame(state, dt, random) {
+  if (!state.started) return state;
+
   if (state.gameOver) {
     return { ...state, gameOverTimer: state.gameOverTimer + dt };
   }
@@ -91,18 +109,28 @@ export function updateGame(state, dt, random) {
     }
   }
 
+  const gameOver = lives <= 0;
+  const beatBest = gameOver && next.score > next.best;
+
   return {
     ...next,
     enemies: survivors,
     lives: Math.max(0, lives),
-    gameOver: lives <= 0,
+    gameOver,
+    best: beatBest ? next.score : next.best,
+    newBest: beatBest,
   };
 }
 
 export function tapGame(state, x, y) {
+  if (!state.started) {
+    if (insideStartButton(x, y)) return createGame(true, state.best);
+    return state;
+  }
+
   if (state.gameOver) {
     if (state.gameOverTimer < GAME_OVER_TAP_DELAY) return state;
-    if (insidePlayAgain(x, y)) return createGame();
+    if (insidePlayAgain(x, y)) return createGame(true, state.best);
     return state;
   }
 

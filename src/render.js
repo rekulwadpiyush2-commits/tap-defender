@@ -13,12 +13,15 @@ import {
   COLOR_ENEMY,
   COLOR_ENEMY_TOUGH,
   COLOR_ENEMY_TOUGH_HURT,
+  COLOR_GOLD,
   COLOR_HEART_LOST,
   COLOR_HERO,
   COLOR_OVERLAY,
   COLOR_POWER_BAR_BACKGROUND,
   COLOR_POWER_BAR_FILL,
   COLOR_TEXT,
+  GAME_OVER_BEST_TEXT_SIZE,
+  GAME_OVER_BEST_Y,
   GAME_OVER_SCORE_SIZE,
   GAME_OVER_TITLE_SIZE,
   HEART_TEXT_SIZE,
@@ -26,6 +29,9 @@ import {
   HERO_X,
   HERO_Y,
   LIVES,
+  NEW_BEST_TEXT,
+  NEW_BEST_TEXT_SIZE,
+  NEW_BEST_Y,
   PLAY_AGAIN_HEIGHT,
   PLAY_AGAIN_TEXT_SIZE,
   PLAY_AGAIN_WIDTH,
@@ -41,6 +47,16 @@ import {
   SCORE_TEXT_SIZE,
   SCORE_TEXT_X,
   SCORE_TEXT_Y,
+  START_BEST_TEXT_SIZE,
+  START_BEST_Y,
+  START_BUTTON_HEIGHT,
+  START_BUTTON_TEXT_SIZE,
+  START_BUTTON_WIDTH,
+  START_BUTTON_X,
+  START_BUTTON_Y,
+  TITLE_TEXT,
+  TITLE_TEXT_SIZE,
+  TITLE_Y,
 } from "./config.js";
 
 function drawHearts(ctx, lives) {
@@ -83,7 +99,35 @@ function drawBombButton(ctx, ready) {
   );
 }
 
-function drawGameOver(ctx, score) {
+function drawStart(ctx, best) {
+  ctx.fillStyle = COLOR_HERO;
+  ctx.beginPath();
+  ctx.arc(HERO_X, HERO_Y, HERO_RADIUS, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = COLOR_TEXT;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+
+  ctx.font = `${TITLE_TEXT_SIZE}px system-ui, sans-serif`;
+  ctx.fillText(TITLE_TEXT, PLAY_AREA_WIDTH / 2, TITLE_Y);
+
+  ctx.font = `${START_BEST_TEXT_SIZE}px system-ui, sans-serif`;
+  ctx.fillText(`Best: ${best}`, PLAY_AREA_WIDTH / 2, START_BEST_Y);
+
+  ctx.fillStyle = COLOR_BUTTON;
+  ctx.fillRect(START_BUTTON_X, START_BUTTON_Y, START_BUTTON_WIDTH, START_BUTTON_HEIGHT);
+
+  ctx.fillStyle = COLOR_TEXT;
+  ctx.font = `${START_BUTTON_TEXT_SIZE}px system-ui, sans-serif`;
+  ctx.fillText(
+    "Play",
+    START_BUTTON_X + START_BUTTON_WIDTH / 2,
+    START_BUTTON_Y + START_BUTTON_HEIGHT / 2,
+  );
+}
+
+function drawGameOver(ctx, state) {
   ctx.fillStyle = COLOR_OVERLAY;
   ctx.fillRect(0, 0, PLAY_AREA_WIDTH, PLAY_AREA_HEIGHT);
 
@@ -95,7 +139,17 @@ function drawGameOver(ctx, score) {
   ctx.fillText("Game Over", PLAY_AREA_WIDTH / 2, 280);
 
   ctx.font = `${GAME_OVER_SCORE_SIZE}px system-ui, sans-serif`;
-  ctx.fillText(`Score: ${score}`, PLAY_AREA_WIDTH / 2, 330);
+  ctx.fillText(`Score: ${state.score}`, PLAY_AREA_WIDTH / 2, 330);
+
+  ctx.font = `${GAME_OVER_BEST_TEXT_SIZE}px system-ui, sans-serif`;
+  ctx.fillText(`Best: ${state.best}`, PLAY_AREA_WIDTH / 2, GAME_OVER_BEST_Y);
+
+  if (state.newBest && state.score > 0) {
+    ctx.fillStyle = COLOR_GOLD;
+    ctx.font = `${NEW_BEST_TEXT_SIZE}px system-ui, sans-serif`;
+    ctx.fillText(NEW_BEST_TEXT, PLAY_AREA_WIDTH / 2, NEW_BEST_Y);
+    ctx.fillStyle = COLOR_TEXT;
+  }
 
   ctx.fillStyle = COLOR_BUTTON;
   ctx.fillRect(PLAY_AGAIN_X, PLAY_AGAIN_Y, PLAY_AGAIN_WIDTH, PLAY_AGAIN_HEIGHT);
@@ -113,6 +167,11 @@ function drawGameOver(ctx, score) {
 export function draw(ctx, state) {
   ctx.fillStyle = COLOR_BACKGROUND;
   ctx.fillRect(0, 0, PLAY_AREA_WIDTH, PLAY_AREA_HEIGHT);
+
+  if (!state.started) {
+    drawStart(ctx, state.best);
+    return;
+  }
 
   ctx.fillStyle = COLOR_HERO;
   ctx.beginPath();
@@ -141,6 +200,6 @@ export function draw(ctx, state) {
   drawBombButton(ctx, state.power === POWER_MAX);
 
   if (state.gameOver) {
-    drawGameOver(ctx, state.score);
+    drawGameOver(ctx, state);
   }
 }

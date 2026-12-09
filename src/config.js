@@ -101,3 +101,25 @@ export const HEART_TEXT_SIZE = 20;
 export const GAME_OVER_TITLE_SIZE = 34;
 export const GAME_OVER_SCORE_SIZE = 20;
 export const PLAY_AGAIN_TEXT_SIZE = 18;
+
+// Start screen.
+export const TITLE_TEXT = "Tap Defender";
+export const TITLE_TEXT_SIZE = 40;
+export const TITLE_Y = 250;
+
+export const START_BEST_TEXT_SIZE = 18;
+export const START_BEST_Y = 358;
+
+export const START_BUTTON_X = 100;
+export const START_BUTTON_Y = 380;
+export const START_BUTTON_WIDTH = 160;
+export const START_BUTTON_HEIGHT = 56;
+export const START_BUTTON_TEXT_SIZE = 18;
+
+// Best score lines on the game over screen.
+export const GAME_OVER_BEST_TEXT_SIZE = 16;
+export const GAME_OVER_BEST_Y = 356;
+export const NEW_BEST_TEXT = "New best!";
+export const NEW_BEST_TEXT_SIZE = 14;
+export const NEW_BEST_Y = 372;
+export const COLOR_GOLD = "#fbbf24";

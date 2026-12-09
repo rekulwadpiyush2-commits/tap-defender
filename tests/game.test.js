@@ -13,12 +13,20 @@ import {
   PLAY_AGAIN_WIDTH,
   PLAY_AGAIN_X,
   PLAY_AGAIN_Y,
+  START_BUTTON_HEIGHT,
+  START_BUTTON_WIDTH,
+  START_BUTTON_X,
+  START_BUTTON_Y,
 } from "../src/config.js";
 
 const enemyAt = (x, y) => ({ x, y, radius: 20, speed: 60 });
 const buttonCenter = {
   x: PLAY_AGAIN_X + PLAY_AGAIN_WIDTH / 2,
   y: PLAY_AGAIN_Y + PLAY_AGAIN_HEIGHT / 2,
+};
+const startCenter = {
+  x: START_BUTTON_X + START_BUTTON_WIDTH / 2,
+  y: START_BUTTON_Y + START_BUTTON_HEIGHT / 2,
 };
 const bombCenter = {
   x: BOMB_BUTTON_X + BOMB_BUTTON_WIDTH / 2,
@@ -181,4 +189,56 @@ test("the bomb does nothing when gameOver is true", () => {
     enemies: [enemyAt(100, 100)],
   };
   assert.equal(tapGame(state, bombCenter.x, bombCenter.y), state);
+});
+
+test("before start, updateGame and taps outside the Start button do nothing", () => {
+  const state = createGame(false, 12);
+  const frozen = updateGame(state, 1, () => {
+    throw new Error("must not spawn before start");
+  });
+  assert.equal(frozen, state);
+  assert.equal(tapGame(state, 10, 10), state);
+});
+
+test("a tap on the Start button starts a game and keeps the best score", () => {
+  const next = tapGame(createGame(false, 42), startCenter.x, startCenter.y);
+  assert.equal(next.started, true);
+  assert.equal(next.best, 42);
+  assert.equal(next.score, 0);
+  assert.equal(next.elapsed, 0);
+});
+
+test("game over records a new best only when the score is higher", () => {
+  const better = {
+    ...createGame(true, 10),
+    score: 30,
+    lives: 1,
+    enemies: [enemyAt(HERO_X + 10, HERO_Y)],
+  };
+  const higher = updateGame(better, 0.016, () => 0.5);
+  assert.equal(higher.best, 30);
+  assert.equal(higher.newBest, true);
+
+  const lowerState = {
+    ...createGame(true, 50),
+    score: 20,
+    lives: 1,
+    enemies: [enemyAt(HERO_X + 10, HERO_Y)],
+  };
+  const lower = updateGame(lowerState, 0.016, () => 0.5);
+  assert.equal(lower.best, 50);
+  assert.equal(lower.newBest, false);
+});
+
+test("Play again keeps the best score", () => {
+  const state = {
+    ...createGame(true, 40),
+    gameOver: true,
+    gameOverTimer: 0.7,
+    score: 40,
+  };
+  const next = tapGame(state, buttonCenter.x, buttonCenter.y);
+  assert.equal(next.started, true);
+  assert.equal(next.best, 40);
+  assert.equal(next.gameOver, false);
 });
