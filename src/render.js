@@ -11,23 +11,25 @@ import {
   COLOR_BOMB_READY_TEXT,
   COLOR_BUTTON,
   COLOR_ENEMY,
-  COLOR_ENEMY_TOUGH,
-  COLOR_ENEMY_TOUGH_HURT,
   COLOR_GOLD,
   COLOR_HEART_LOST,
-  COLOR_HERO,
   COLOR_OVERLAY,
   COLOR_POWER_BAR_BACKGROUND,
   COLOR_POWER_BAR_FILL,
   COLOR_TEXT,
+  EMOJI_FONT_FAMILY,
+  EMOJI_FONT_SCALE,
+  ENEMY_EMOJI,
   GAME_OVER_BEST_TEXT_SIZE,
   GAME_OVER_BEST_Y,
   GAME_OVER_SCORE_SIZE,
   GAME_OVER_TITLE_SIZE,
   HEART_TEXT_SIZE,
+  HERO_EMOJI,
   HERO_RADIUS,
   HERO_X,
   HERO_Y,
+  HURT_ALPHA,
   LIVES,
   NEW_BEST_TEXT,
   NEW_BEST_TEXT_SIZE,
@@ -57,7 +59,18 @@ import {
   TITLE_TEXT,
   TITLE_TEXT_SIZE,
   TITLE_Y,
+  TOUGH_EMOJI,
 } from "./config.js";
+
+function drawEmoji(ctx, emoji, x, y, radius, alpha = 1) {
+  const previousAlpha = ctx.globalAlpha;
+  ctx.globalAlpha = alpha;
+  ctx.font = `${radius * EMOJI_FONT_SCALE}px ${EMOJI_FONT_FAMILY}`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(emoji, x, y);
+  ctx.globalAlpha = previousAlpha;
+}
 
 function drawHearts(ctx, lives) {
   const gap = HEART_TEXT_SIZE * 1.4;
@@ -100,10 +113,7 @@ function drawBombButton(ctx, ready) {
 }
 
 function drawStart(ctx, best) {
-  ctx.fillStyle = COLOR_HERO;
-  ctx.beginPath();
-  ctx.arc(HERO_X, HERO_Y, HERO_RADIUS, 0, Math.PI * 2);
-  ctx.fill();
+  drawEmoji(ctx, HERO_EMOJI, HERO_X, HERO_Y, HERO_RADIUS);
 
   ctx.fillStyle = COLOR_TEXT;
   ctx.textAlign = "center";
@@ -173,20 +183,15 @@ export function draw(ctx, state) {
     return;
   }
 
-  ctx.fillStyle = COLOR_HERO;
-  ctx.beginPath();
-  ctx.arc(HERO_X, HERO_Y, HERO_RADIUS, 0, Math.PI * 2);
-  ctx.fill();
+  drawEmoji(ctx, HERO_EMOJI, HERO_X, HERO_Y, HERO_RADIUS);
 
   for (const enemy of state.enemies) {
     if (!enemy.tough) {
-      ctx.fillStyle = COLOR_ENEMY;
+      drawEmoji(ctx, ENEMY_EMOJI, enemy.x, enemy.y, enemy.radius);
     } else {
-      ctx.fillStyle = (enemy.hp ?? 2) <= 1 ? COLOR_ENEMY_TOUGH_HURT : COLOR_ENEMY_TOUGH;
+      const alpha = (enemy.hp ?? 2) <= 1 ? HURT_ALPHA : 1;
+      drawEmoji(ctx, TOUGH_EMOJI, enemy.x, enemy.y, enemy.radius, alpha);
     }
-    ctx.beginPath();
-    ctx.arc(enemy.x, enemy.y, enemy.radius, 0, Math.PI * 2);
-    ctx.fill();
   }
 
   ctx.fillStyle = COLOR_TEXT;

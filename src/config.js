@@ -123,3 +123,12 @@ export const NEW_BEST_TEXT = "New best!";
 export const NEW_BEST_TEXT_SIZE = 14;
 export const NEW_BEST_Y = 372;
 export const COLOR_GOLD = "#fbbf24";
+
+// Emoji characters used for the hero and enemies.
+export const HERO_EMOJI = "🧙";
+export const ENEMY_EMOJI = "👾";
+export const TOUGH_EMOJI = "👹";
+export const EMOJI_FONT_SCALE = 2;
+export const HURT_ALPHA = 0.55;
+export const EMOJI_FONT_FAMILY =
+  "'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
