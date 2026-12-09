@@ -13,6 +13,7 @@ import {
   BOMB_BUTTON_WIDTH,
   BOMB_BUTTON_X,
   BOMB_BUTTON_Y,
+  DROP_RADIUS,
 } from "../src/config.js";
 
 const enemyAt = (x, y) => ({ x, y, radius: 20, speed: 60, hp: 1, tough: false });
@@ -28,7 +29,7 @@ function sequence(...values) {
 
 test("createDrop starts at age 0 and ageDrops removes it at 5 s", () => {
   const drop = createDrop(100, 120, "heal");
-  assert.deepEqual(drop, { x: 100, y: 120, type: "heal", age: 0, radius: 22 });
+  assert.deepEqual(drop, { x: 100, y: 120, type: "heal", age: 0, radius: DROP_RADIUS });
 
   const kept = ageDrops([{ ...drop, age: 4.9 }], 0.05);
   assert.equal(kept.length, 1);
@@ -49,7 +50,7 @@ test("findTappedDrop finds the closest drop in range or -1", () => {
 
 test("rollDrop needs the chance roll and a useful drop type", () => {
   assert.equal(rollDrop(() => 0.0, 3), null);
-  assert.equal(rollDrop(sequence(0.1, 0.0), 2), "heal");
+  assert.equal(rollDrop(sequence(0.02, 0.0), 2), "heal");
   assert.equal(rollDrop(() => 0.2, 2), null);
 });
 
@@ -59,7 +60,7 @@ test("a tap kill drops a heal only below 3 lives, at the enemy position", () => 
     lives: 2,
     enemies: [enemyAt(100, 120)],
   };
-  const withDrop = tapGame(low, 100, 120, sequence(0.1, 0.0));
+  const withDrop = tapGame(low, 100, 120, sequence(0.02, 0.0));
   assert.equal(withDrop.drops.length, 1);
   assert.equal(withDrop.drops[0].x, 100);
   assert.equal(withDrop.drops[0].y, 120);
@@ -70,7 +71,7 @@ test("a tap kill drops a heal only below 3 lives, at the enemy position", () => 
     lives: 3,
     enemies: [enemyAt(100, 120)],
   };
-  const noDrop = tapGame(full, 100, 120, sequence(0.1, 0.0));
+  const noDrop = tapGame(full, 100, 120, sequence(0.02, 0.0));
   assert.equal(noDrop.drops.length, 0);
 });
 

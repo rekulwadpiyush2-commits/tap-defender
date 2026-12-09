@@ -166,9 +166,9 @@ export const FAST_SCORE = 15;
 export const FAST_EMOJI = "🦇";
 
 // Drops.
-export const DROP_CHANCE = 0.15;
+export const DROP_CHANCE = 0.05;
 export const DROP_LIFETIME = 5; // seconds
 export const DROP_BLINK_TIME = 1; // seconds before the end when the drop fades
-export const DROP_RADIUS = 22;
+export const DROP_RADIUS = 12;
 export const DROP_FADED_ALPHA = 0.5;
 export const HEAL_EMOJI = "❤️";
