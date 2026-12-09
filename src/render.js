@@ -17,6 +17,9 @@ import {
   COLOR_POWER_BAR_BACKGROUND,
   COLOR_POWER_BAR_FILL,
   COLOR_TEXT,
+  DROP_BLINK_TIME,
+  DROP_FADED_ALPHA,
+  DROP_LIFETIME,
   EMOJI_FONT_FAMILY,
   EMOJI_FONT_SCALE,
   ENEMY_EMOJI,
@@ -25,6 +28,7 @@ import {
   GAME_OVER_BEST_Y,
   GAME_OVER_SCORE_SIZE,
   GAME_OVER_TITLE_SIZE,
+  HEAL_EMOJI,
   HEART_TEXT_SIZE,
   HERO_EMOJI,
   HERO_RADIUS,
@@ -220,6 +224,19 @@ export function draw(ctx, state, muted) {
       const alpha = (enemy.hp ?? 2) <= 1 ? HURT_ALPHA : 1;
       drawEmoji(ctx, TOUGH_EMOJI, enemy.x, enemy.y, enemy.radius, alpha);
     }
+  }
+
+  for (const drop of state.drops) {
+    if (drop.type !== "heal") continue;
+    const fading = drop.age >= DROP_LIFETIME - DROP_BLINK_TIME;
+    drawEmoji(
+      ctx,
+      HEAL_EMOJI,
+      drop.x,
+      drop.y,
+      drop.radius,
+      fading ? DROP_FADED_ALPHA : 1,
+    );
   }
 
   for (const effect of state.effects) {

@@ -141,6 +141,7 @@ export const SOUNDS = {
   lifeLost: { wave: "sawtooth", start: 200, end: 100, duration: 0.25, volume: 0.1 },
   gameOver: { wave: "sawtooth", start: 300, end: 60, duration: 0.7, volume: 0.12 },
   start: { wave: "square", start: 440, end: 880, duration: 0.15, volume: 0.1 },
+  heal: { wave: "sine", start: 523, end: 1047, duration: 0.25, volume: 0.12 },
 };
 
 // Mute button rectangle and label size.
@@ -163,3 +164,11 @@ export const FAST_START_TIME = 75; // seconds
 export const FAST_CHANCE = 0.15;
 export const FAST_SCORE = 15;
 export const FAST_EMOJI = "🦇";
+
+// Drops.
+export const DROP_CHANCE = 0.15;
+export const DROP_LIFETIME = 5; // seconds
+export const DROP_BLINK_TIME = 1; // seconds before the end when the drop fades
+export const DROP_RADIUS = 22;
+export const DROP_FADED_ALPHA = 0.5;
+export const HEAL_EMOJI = "❤️";

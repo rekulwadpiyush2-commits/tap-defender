@@ -23,6 +23,12 @@ import {
   pointsFor,
 } from "./enemies.js";
 import { pickEnemyKind, speedAt, spawnIntervalAt } from "./difficulty.js";
+import {
+  ageDrops,
+  createDrop,
+  findTappedDrop,
+  rollDrop,
+} from "./drops.js";
 import { addEffect, ageEffects } from "./effects.js";
 import { addPower, isBombReady } from "./power.js";
 import { pickSide } from "./spawn.js";
@@ -42,6 +48,7 @@ export function createGame(started = true, best = 0) {
     elapsed: 0,
     events: [],
     effects: [],
+    drops: [],
   };
 }
 
@@ -135,10 +142,11 @@ export function updateGame(state, dt, random) {
     newBest: beatBest,
     events,
     effects: ageEffects(next.effects, dt),
+    drops: ageDrops(next.drops, dt),
   };
 }
 
-export function tapGame(state, x, y) {
+export function tapGame(state, x, y, random = Math.random) {
   if (!state.started) {
     if (insideStartButton(x, y)) return startGame(state.best);
     return state;
@@ -151,6 +159,24 @@ export function tapGame(state, x, y) {
   }
 
   if (insideBombButton(x, y)) return bombGame(state);
+
+  const dropIndex = findTappedDrop(state.drops, x, y);
+  if (dropIndex !== -1) {
+    const drops = state.drops.slice();
+    const drop = drops[dropIndex];
+
+    if (drop.type === "heal") {
+      drops.splice(dropIndex, 1);
+      return {
+        ...state,
+        drops,
+        lives: Math.min(state.lives + 1, LIVES),
+        events: [...state.events, "heal"],
+      };
+    }
+
+    return state;
+  }
 
   const index = findTappedEnemy(state.enemies, x, y);
   if (index === -1) return state;
@@ -166,6 +192,7 @@ export function tapGame(state, x, y) {
 
   enemies.splice(index, 1);
   const points = pointsFor(enemy);
+  const dropType = rollDrop(random, state.lives);
 
   return {
     ...state,
@@ -174,6 +201,9 @@ export function tapGame(state, x, y) {
     power: addPower(state.power, POWER_PER_KILL),
     events: [...state.events, "kill"],
     effects: addEffect(state.effects, enemy),
+    drops: dropType
+      ? [...state.drops, createDrop(enemy.x, enemy.y, dropType)]
+      : state.drops,
   };
 }
 
