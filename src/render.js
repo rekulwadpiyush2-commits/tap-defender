@@ -5,7 +5,6 @@ import {
   BOMB_BUTTON_Y,
   BOMB_TEXT_SIZE,
   BOSS_EMOJI,
-  COLOR_BACKGROUND,
   COLOR_BOMB_NOT_READY,
   COLOR_BOMB_NOT_READY_TEXT,
   COLOR_BOMB_READY,
@@ -83,6 +82,7 @@ import {
 } from "./config.js";
 import { popProgress } from "./logic/effects.js";
 import { drawBossBar } from "./renderBoss.js";
+import { drawStageBackground, drawStageBanner, drawStageHud } from "./renderStage.js";
 
 function drawEmoji(ctx, emoji, x, y, radius, alpha = 1) {
   const previousAlpha = ctx.globalAlpha;
@@ -233,8 +233,7 @@ function drawGameOver(ctx, state) {
 
 // Drawing only: clears the canvas and paints the current state.
 export function draw(ctx, state, muted) {
-  ctx.fillStyle = COLOR_BACKGROUND;
-  ctx.fillRect(0, 0, PLAY_AREA_WIDTH, PLAY_AREA_HEIGHT);
+  drawStageBackground(ctx, state.stage);
 
   if (!state.started) {
     drawStart(ctx, state.best);
@@ -289,6 +288,8 @@ export function draw(ctx, state, muted) {
   drawHearts(ctx, state.lives);
   drawPowerBar(ctx, state.power);
   drawBombButton(ctx, state.power === POWER_MAX);
+  drawStageHud(ctx, state);
+  drawStageBanner(ctx, state);
 
   if (state.gameOver) {
     drawGameOver(ctx, state);

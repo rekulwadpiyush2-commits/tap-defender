@@ -1,23 +1,24 @@
 import {
-  BOSS_HP,
   BOSS_RADIUS,
   BOSS_SCORE_STEP,
   BOSS_SPEED,
   BOSS_HERO_DAMAGE,
 } from "../config.js";
+import { bossHpFor } from "./stage.js";
 import { allowedDropTypes } from "./drops.js";
 import { spawnPosition } from "./spawn.js";
 
 // A boss is an enemy with lots of hit points and a health bar.
-export function createBoss(side, random) {
+export function createBoss(side, random, stage = 1) {
   const { x, y } = spawnPosition(side, random, BOSS_RADIUS);
+  const hp = bossHpFor(stage);
   return {
     x,
     y,
     radius: BOSS_RADIUS,
     speed: BOSS_SPEED,
-    hp: BOSS_HP,
-    maxHp: BOSS_HP,
+    hp,
+    maxHp: hp,
     boss: true,
     tough: false,
     fast: false,

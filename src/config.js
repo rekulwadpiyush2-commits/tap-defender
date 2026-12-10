@@ -145,6 +145,7 @@ export const SOUNDS = {
   shield: { wave: "triangle", start: 440, end: 880, duration: 0.2, volume: 0.12 },
   block: { wave: "triangle", start: 700, duration: 0.08, volume: 0.1 },
   boss: { wave: "sawtooth", start: 120, end: 60, duration: 0.6, volume: 0.15 },
+  stage: { wave: "triangle", start: 330, end: 990, duration: 0.5, volume: 0.12 },
 };
 
 // Mute button rectangle and label size.
@@ -199,3 +200,15 @@ export const BOSS_BAR_HEIGHT = 8;
 export const BOSS_BAR_OFFSET = 10;
 export const BOSS_BAR_BACK_COLOR = "#374151";
 export const BOSS_BAR_FILL_COLOR = "#ef4444";
+
+// Stages.
+export const STAGE_BANNER_TIME = 2; // seconds
+export const STAGE_SPEED_STEP = 0.1;
+export const STAGE_INTERVAL_STEP = 0.05;
+export const STAGE_INTERVAL_MIN_FACTOR = 0.5;
+export const STAGE_MIN_INTERVAL = 0.25; // seconds
+export const STAGE_BOSS_HP_STEP = 2;
+export const STAGE_BACKGROUNDS = ["#10131a", "#1e1b4b", "#052e16", "#431407", "#082f49"];
+export const STAGE_BANNER_COLOR = "#facc15";
+export const STAGE_BANNER_FONT_SIZE = 36;
+export const STAGE_TEXT_FONT_SIZE = 14;

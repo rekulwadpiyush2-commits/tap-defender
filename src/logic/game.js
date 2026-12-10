@@ -1,22 +1,12 @@
 import {
-  BOMB_BUTTON_HEIGHT,
-  BOMB_BUTTON_WIDTH,
-  BOMB_BUTTON_X,
-  BOMB_BUTTON_Y,
   BOSS_BOMB_DAMAGE,
   BOSS_FIRST_SCORE,
   GAME_OVER_TAP_DELAY,
   LIVES,
-  PLAY_AGAIN_HEIGHT,
-  PLAY_AGAIN_WIDTH,
-  PLAY_AGAIN_X,
-  PLAY_AGAIN_Y,
   POWER_PER_KILL,
   SHIELD_DURATION,
-  START_BUTTON_HEIGHT,
-  START_BUTTON_WIDTH,
-  START_BUTTON_X,
-  START_BUTTON_Y,
+  STAGE_BANNER_TIME,
+  STAGE_MIN_INTERVAL,
 } from "../config.js";
 import {
   createEnemy,
@@ -42,6 +32,8 @@ import {
 } from "./boss.js";
 import { addPower, isBombReady } from "./power.js";
 import { pickSide } from "./spawn.js";
+import { stageIntervalFactor, stageSpeedFactor } from "./stage.js";
+import { insideBombButton, insidePlayAgain, insideStartButton } from "./taps.js";
 
 export function createGame(started = true, best = 0) {
   return {
@@ -52,6 +44,8 @@ export function createGame(started = true, best = 0) {
     lives: LIVES,
     power: 0,
     shield: 0,
+    stage: 1,
+    stageBanner: 0,
     started,
     best,
     newBest: false,
@@ -73,33 +67,6 @@ function spawnEnemy(state, random, speed, tough, fast) {
   state.enemies.push(createEnemy(side, random, speed, tough, fast));
 }
 
-function insidePlayAgain(x, y) {
-  return (
-    x >= PLAY_AGAIN_X &&
-    x <= PLAY_AGAIN_X + PLAY_AGAIN_WIDTH &&
-    y >= PLAY_AGAIN_Y &&
-    y <= PLAY_AGAIN_Y + PLAY_AGAIN_HEIGHT
-  );
-}
-
-function insideBombButton(x, y) {
-  return (
-    x >= BOMB_BUTTON_X &&
-    x <= BOMB_BUTTON_X + BOMB_BUTTON_WIDTH &&
-    y >= BOMB_BUTTON_Y &&
-    y <= BOMB_BUTTON_Y + BOMB_BUTTON_HEIGHT
-  );
-}
-
-function insideStartButton(x, y) {
-  return (
-    x >= START_BUTTON_X &&
-    x <= START_BUTTON_X + START_BUTTON_WIDTH &&
-    y >= START_BUTTON_Y &&
-    y <= START_BUTTON_Y + START_BUTTON_HEIGHT
-  );
-}
-
 export function updateGame(state, dt, random) {
   if (!state.started) return state;
 
@@ -118,17 +85,29 @@ export function updateGame(state, dt, random) {
     elapsed: state.elapsed + dt,
   };
 
-  let interval = spawnIntervalAt(next.elapsed);
+  let interval = Math.max(
+    STAGE_MIN_INTERVAL,
+    spawnIntervalAt(next.elapsed) * stageIntervalFactor(next.stage),
+  );
   while (next.spawnTimer >= interval) {
     next.spawnTimer -= interval;
     const kind = pickEnemyKind(next.elapsed, random);
-    spawnEnemy(next, random, speedAt(next.elapsed), kind === "tough", kind === "fast");
-    interval = spawnIntervalAt(next.elapsed);
+    spawnEnemy(
+      next,
+      random,
+      speedAt(next.elapsed) * stageSpeedFactor(next.stage),
+      kind === "tough",
+      kind === "fast",
+    );
+    interval = Math.max(
+      STAGE_MIN_INTERVAL,
+      spawnIntervalAt(next.elapsed) * stageIntervalFactor(next.stage),
+    );
   }
 
   let nextBossScore = next.nextBossScore;
   if (bossDue(next.score, nextBossScore, next.enemies)) {
-    next.enemies.push(createBoss(pickSide(random), random));
+    next.enemies.push(createBoss(pickSide(random), random, next.stage));
     nextBossScore = nextBossScoreAfter(next.score);
     next.events = [...next.events, "boss"];
   }
@@ -162,6 +141,7 @@ export function updateGame(state, dt, random) {
     lives: Math.max(0, lives),
     shield,
     nextBossScore,
+    stageBanner: Math.max(0, next.stageBanner - dt),
     gameOver,
     best: beatBest ? next.score : next.best,
     newBest: beatBest,
@@ -236,11 +216,15 @@ export function tapGame(state, x, y, random = Math.random) {
     enemies,
     score: state.score + points,
     power: addPower(state.power, POWER_PER_KILL),
-    events: [...state.events, "kill"],
+    events: enemy.boss
+      ? [...state.events, "kill", "stage"]
+      : [...state.events, "kill"],
     effects: addEffect(state.effects, enemy),
     drops: dropType
       ? [...state.drops, createDrop(enemy.x, enemy.y, dropType)]
       : state.drops,
+    stage: enemy.boss ? state.stage + 1 : state.stage,
+    stageBanner: enemy.boss ? STAGE_BANNER_TIME : state.stageBanner,
   };
 }
 
@@ -250,6 +234,7 @@ export function bombGame(state, random = Math.random) {
   let score = state.score;
   let effects = state.effects;
   let drops = state.drops;
+  let bossKilled = false;
   const survivors = [];
 
   for (const enemy of state.enemies) {
@@ -263,16 +248,22 @@ export function bombGame(state, random = Math.random) {
     if (enemy.boss) {
       const type = bossRewardType(random, state.lives);
       drops = [...drops, createDrop(enemy.x, enemy.y, type)];
+      bossKilled = true;
     }
   }
+
+  const events = [...state.events, "bomb"];
+  if (bossKilled) events.push("stage");
 
   return {
     ...state,
     enemies: survivors,
     score,
     power: 0,
-    events: [...state.events, "bomb"],
+    events,
     effects,
     drops,
+    stage: bossKilled ? state.stage + 1 : state.stage,
+    stageBanner: bossKilled ? STAGE_BANNER_TIME : state.stageBanner,
   };
 }
