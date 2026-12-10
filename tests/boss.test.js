@@ -91,7 +91,7 @@ test("a boss takes 10 taps, hurts each time, and always drops when it dies", () 
   const killed = tapGame(dying, 100, 100, () => 0.99);
   assert.equal(killed.enemies.length, 0);
   assert.equal(killed.score, 100);
-  assert.deepEqual(killed.events, ["kill"]);
+  assert.deepEqual(killed.events, ["kill", "stage"]);
   assert.equal(killed.drops.length, 1);
   assert.equal(killed.drops[0].x, 100);
   assert.equal(killed.drops[0].y, 100);
