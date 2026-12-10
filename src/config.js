@@ -144,6 +144,7 @@ export const SOUNDS = {
   heal: { wave: "sine", start: 523, end: 1047, duration: 0.25, volume: 0.12 },
   shield: { wave: "triangle", start: 440, end: 880, duration: 0.2, volume: 0.12 },
   block: { wave: "triangle", start: 700, duration: 0.08, volume: 0.1 },
+  boss: { wave: "sawtooth", start: 120, end: 60, duration: 0.6, volume: 0.15 },
 };
 
 // Mute button rectangle and label size.
@@ -183,3 +184,18 @@ export const SHIELD_COLOR = "#38bdf8";
 export const SHIELD_RING_PADDING = 10; // pixels around the hero radius
 export const SHIELD_FILL_ALPHA = 0.25;
 export const SHIELD_FADED_FACTOR = 0.4; // opacity factor during the last blink second
+
+// Boss.
+export const BOSS_FIRST_SCORE = 500;
+export const BOSS_SCORE_STEP = 500;
+export const BOSS_HP = 10;
+export const BOSS_RADIUS = 48;
+export const BOSS_SPEED = 30;
+export const BOSS_SCORE = 100;
+export const BOSS_HERO_DAMAGE = 2;
+export const BOSS_BOMB_DAMAGE = 3;
+export const BOSS_EMOJI = "🐲";
+export const BOSS_BAR_HEIGHT = 8;
+export const BOSS_BAR_OFFSET = 10;
+export const BOSS_BAR_BACK_COLOR = "#374151";
+export const BOSS_BAR_FILL_COLOR = "#ef4444";

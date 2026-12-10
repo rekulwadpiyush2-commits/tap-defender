@@ -9,13 +9,13 @@ export function pickSide(random) {
 }
 
 // Spawn just outside the play area on the given side, random along that side.
-export function spawnPosition(side, random) {
+export function spawnPosition(side, random, radius = ENEMY_RADIUS) {
   const r = random();
   if (side === "left") {
-    return { x: -ENEMY_RADIUS, y: r * PLAY_AREA_HEIGHT };
+    return { x: -radius, y: r * PLAY_AREA_HEIGHT };
   }
   if (side === "right") {
-    return { x: PLAY_AREA_WIDTH + ENEMY_RADIUS, y: r * PLAY_AREA_HEIGHT };
+    return { x: PLAY_AREA_WIDTH + radius, y: r * PLAY_AREA_HEIGHT };
   }
-  return { x: r * PLAY_AREA_WIDTH, y: -ENEMY_RADIUS };
+  return { x: r * PLAY_AREA_WIDTH, y: -radius };
 }

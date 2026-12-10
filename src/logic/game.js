@@ -3,6 +3,8 @@ import {
   BOMB_BUTTON_WIDTH,
   BOMB_BUTTON_X,
   BOMB_BUTTON_Y,
+  BOSS_BOMB_DAMAGE,
+  BOSS_FIRST_SCORE,
   GAME_OVER_TAP_DELAY,
   LIVES,
   PLAY_AGAIN_HEIGHT,
@@ -31,6 +33,13 @@ import {
   rollDrop,
 } from "./drops.js";
 import { addEffect, ageEffects } from "./effects.js";
+import {
+  bossDue,
+  bossRewardType,
+  createBoss,
+  heroDamage,
+  nextBossScoreAfter,
+} from "./boss.js";
 import { addPower, isBombReady } from "./power.js";
 import { pickSide } from "./spawn.js";
 
@@ -39,6 +48,7 @@ export function createGame(started = true, best = 0) {
     enemies: [],
     spawnTimer: 0,
     score: 0,
+    nextBossScore: BOSS_FIRST_SCORE,
     lives: LIVES,
     power: 0,
     shield: 0,
@@ -116,6 +126,13 @@ export function updateGame(state, dt, random) {
     interval = spawnIntervalAt(next.elapsed);
   }
 
+  let nextBossScore = next.nextBossScore;
+  if (bossDue(next.score, nextBossScore, next.enemies)) {
+    next.enemies.push(createBoss(pickSide(random), random));
+    nextBossScore = nextBossScoreAfter(next.score);
+    next.events = [...next.events, "boss"];
+  }
+
   let lives = next.lives;
   const events = next.events.slice();
   const shielded = next.shield > 0;
@@ -128,7 +145,7 @@ export function updateGame(state, dt, random) {
       if (shielded) {
         events.push("block");
       } else if (lives > 0) {
-        lives -= 1;
+        lives = Math.max(0, lives - heroDamage(enemy));
         events.push(lives > 0 ? "lifeLost" : "gameOver");
       }
     } else {
@@ -144,6 +161,7 @@ export function updateGame(state, dt, random) {
     enemies: survivors,
     lives: Math.max(0, lives),
     shield,
+    nextBossScore,
     gameOver,
     best: beatBest ? next.score : next.best,
     newBest: beatBest,
@@ -165,7 +183,7 @@ export function tapGame(state, x, y, random = Math.random) {
     return state;
   }
 
-  if (insideBombButton(x, y)) return bombGame(state);
+  if (insideBombButton(x, y)) return bombGame(state, random);
 
   const dropIndex = findTappedDrop(state.drops, x, y);
   if (dropIndex !== -1) {
@@ -209,7 +227,9 @@ export function tapGame(state, x, y, random = Math.random) {
 
   enemies.splice(index, 1);
   const points = pointsFor(enemy);
-  const dropType = rollDrop(random, state.lives);
+  const dropType = enemy.boss
+    ? bossRewardType(random, state.lives)
+    : rollDrop(random, state.lives);
 
   return {
     ...state,
@@ -224,22 +244,35 @@ export function tapGame(state, x, y, random = Math.random) {
   };
 }
 
-export function bombGame(state) {
+export function bombGame(state, random = Math.random) {
   if (state.gameOver || !isBombReady(state.power)) return state;
 
   let score = state.score;
   let effects = state.effects;
+  let drops = state.drops;
+  const survivors = [];
+
   for (const enemy of state.enemies) {
+    if (enemy.boss && enemy.hp > BOSS_BOMB_DAMAGE) {
+      survivors.push({ ...enemy, hp: enemy.hp - BOSS_BOMB_DAMAGE });
+      continue;
+    }
+
     score += pointsFor(enemy);
     effects = addEffect(effects, enemy);
+    if (enemy.boss) {
+      const type = bossRewardType(random, state.lives);
+      drops = [...drops, createDrop(enemy.x, enemy.y, type)];
+    }
   }
 
   return {
     ...state,
-    enemies: [],
+    enemies: survivors,
     score,
     power: 0,
     events: [...state.events, "bomb"],
     effects,
+    drops,
   };
 }

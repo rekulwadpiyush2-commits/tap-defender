@@ -4,6 +4,7 @@ import {
   BOMB_BUTTON_X,
   BOMB_BUTTON_Y,
   BOMB_TEXT_SIZE,
+  BOSS_EMOJI,
   COLOR_BACKGROUND,
   COLOR_BOMB_NOT_READY,
   COLOR_BOMB_NOT_READY_TEXT,
@@ -81,6 +82,7 @@ import {
   TOUGH_EMOJI,
 } from "./config.js";
 import { popProgress } from "./logic/effects.js";
+import { drawBossBar } from "./renderBoss.js";
 
 function drawEmoji(ctx, emoji, x, y, radius, alpha = 1) {
   const previousAlpha = ctx.globalAlpha;
@@ -244,7 +246,10 @@ export function draw(ctx, state, muted) {
   drawEmoji(ctx, HERO_EMOJI, HERO_X, HERO_Y, HERO_RADIUS);
 
   for (const enemy of state.enemies) {
-    if (enemy.fast) {
+    if (enemy.boss) {
+      drawEmoji(ctx, BOSS_EMOJI, enemy.x, enemy.y, enemy.radius);
+      drawBossBar(ctx, enemy);
+    } else if (enemy.fast) {
       drawEmoji(ctx, FAST_EMOJI, enemy.x, enemy.y, enemy.radius);
     } else if (!enemy.tough) {
       drawEmoji(ctx, ENEMY_EMOJI, enemy.x, enemy.y, enemy.radius);

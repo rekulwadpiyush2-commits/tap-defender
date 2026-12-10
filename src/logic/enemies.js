@@ -1,4 +1,5 @@
 import {
+  BOSS_SCORE,
   ENEMY_HIT_POINTS,
   ENEMY_RADIUS,
   FAST_RADIUS,
@@ -57,6 +58,7 @@ export function createEnemy(side, random, speed = START_SPEED, tough = false, fa
 
 // Score for killing this enemy, by kind.
 export function pointsFor(enemy) {
+  if (enemy.boss) return BOSS_SCORE;
   if (enemy.tough) return TOUGH_SCORE_PER_KILL;
   if (enemy.fast) return FAST_SCORE;
   return SCORE_PER_KILL;
